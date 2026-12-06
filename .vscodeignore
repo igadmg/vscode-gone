@@ -1,0 +1,5 @@
+# Everything here is for development inside the repository, not for a VSIX.
+dev/**
+samples/**
+NOTICE.md
+.vscodeignore

@@ -1,0 +1,45 @@
+{
+  "GONE entity": {
+    "prefix": "entity",
+    "body": [
+      "type ${1:Name} entity {",
+      "\t${2:Field} *${3:Type} `ecs:\"${4:save}\"`",
+      "}"
+    ],
+    "description": "GONE entity declaration"
+  },
+  "GONE query": {
+    "prefix": "query",
+    "body": [
+      "type ${1:Name}Query query {",
+      "\t${2:Field} *${3:Type}",
+      "}"
+    ],
+    "description": "GONE query declaration"
+  },
+  "GONE world": {
+    "prefix": "world",
+    "body": [
+      "type ${1:Name}World world {",
+      "\t${2:Entity}",
+      "}"
+    ],
+    "description": "GONE world declaration"
+  },
+  "GONE bits": {
+    "prefix": "bits",
+    "body": [
+      "type ${1:Name} bits {",
+      "\t${2:Field}\t${3:uint8}\t: ${4:1}",
+      "}"
+    ],
+    "description": "GONE bits declaration (packed bit fields)"
+  },
+  "GONE operator directive": {
+    "prefix": "gone:operator",
+    "body": [
+      "//gone:operator ${1:+}"
+    ],
+    "description": "GONE operator directive"
+  }
+}

@@ -1,0 +1,47 @@
+// Sample .gone file for the Gone extension: open it in the Extension
+// Development Host to check highlighting. Not part of any build.
+package sample
+
+import "time"
+
+// Color packs three fields into one word, most significant bits first.
+type Color bits {
+	Red   uint8 : 3
+	Green uint8 : 3
+	Blue  uint8 : 2
+	_     uint64 // the rest of the word
+}
+
+// Position is an ordinary component.
+type Position struct {
+	X int `ecs:"a, dto"`
+	Y int `ecs:"a, dto"`
+}
+
+type Sprite struct {
+	Sheet string `ecs:"dto"`
+	Seen  time.Time
+}
+
+type Player entity {
+	Pos    *Position `ecs:"save"`
+	Sprite *Sprite   `ecs:"save"`
+}
+
+type PlayerQuery query {
+	Pos    *Position
+	Sprite *Sprite
+}
+
+type GameWorld world {
+	Player
+}
+
+//gone:operator +
+func (p *Player) OpAdd(other *Player) { /* generated */ }
+
+func Update(w *GameWorld) {
+	for e := range w.Player.Enum() {
+		e.SetX(e.X() + 1)
+	}
+}

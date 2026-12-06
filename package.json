@@ -1,0 +1,54 @@
+{
+  "name": "gone",
+  "displayName": "Gone",
+  "description": "Gone language support: syntax highlighting, snippets and editor settings for .gone files",
+  "version": "0.0.1",
+  "publisher": "gone",
+  "license": "BSD-3-Clause",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "gone",
+    "go",
+    "ecs"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "gone",
+        "aliases": [
+          "Gone",
+          "gone"
+        ],
+        "extensions": [
+          ".gone"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gone",
+        "scopeName": "source.gone",
+        "path": "./syntaxes/gone.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "gone",
+        "path": "./snippets/gone.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[gone]": {
+        "editor.insertSpaces": false,
+        "editor.tabSize": 4,
+        "editor.detectIndentation": false
+      }
+    }
+  }
+}
