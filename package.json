@@ -45,9 +45,7 @@
     ],
     "configurationDefaults": {
       "[gone]": {
-        "editor.insertSpaces": false,
-        "editor.tabSize": 4,
-        "editor.detectIndentation": false
+        "editor.semanticHighlighting.enabled": false
       }
     },
     "configuration": {
@@ -69,7 +67,13 @@
           "description": "Манифест .gone → Go; пусто — <workspace>/.gone/overlay.json."
         }
       }
-    }
+    },
+    "commands": [
+      {
+        "command": "gone.restartServer",
+        "title": "Gone: Restart Server"
+      }
+    ]
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"
