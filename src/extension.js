@@ -59,7 +59,9 @@ function start() {
 	};
 
 	client = new LanguageClient('gone', 'Gone Language Server', serverOptions, clientOptions);
-	client.start();
+	client.start().catch((err) => {
+		vscode.window.showErrorMessage(`Gone: не удалось запустить ${s.server}: ${err}`);
+	});
 
 	// The manifest is written by `gone build`/`gone overlay`; gonepls reads it
 	// once per process, so a stale manifest needs "Gone: Restart Server".

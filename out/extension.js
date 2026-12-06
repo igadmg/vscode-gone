@@ -18610,7 +18610,9 @@ function start() {
     outputChannel: output
   };
   client = new LanguageClient("gone", "Gone Language Server", serverOptions, clientOptions);
-  client.start();
+  client.start().catch((err) => {
+    vscode.window.showErrorMessage(`Gone: \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C ${s.server}: ${err}`);
+  });
   if (s.overlay && !warned) {
     warned = true;
     if (!fs.existsSync(s.overlay)) {
