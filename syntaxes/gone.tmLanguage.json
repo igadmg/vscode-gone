@@ -506,6 +506,9 @@
         {
           "match": "\\btype\\b",
           "name": "keyword.type.go"
+        },
+        {
+          "include": "#gone-keywords"
         }
       ]
     },
@@ -2388,6 +2391,9 @@
       },
       "patterns": [
         {
+          "include": "#gone-group-declaration"
+        },
+        {
           "include": "#struct_variables_types"
         },
         {
@@ -3256,26 +3262,26 @@
     "gone-directive": {
       "comment": "GONE directive comment: //gone:<name> ...",
       "name": "comment.line.double-slash.go",
-      "begin": "^([ \\t]*)(//)(gone)(:)([A-Za-z_][A-Za-z0-9_]*)",
+      "begin": "(//)(gone)(:)([A-Za-z_][A-Za-z0-9_]*)",
       "beginCaptures": {
-        "2": {
+        "1": {
           "name": "punctuation.definition.comment.go"
         },
-        "3": {
+        "2": {
           "name": "keyword.directive.gone"
         },
-        "4": {
+        "3": {
           "name": "punctuation.separator.gone"
         },
-        "5": {
+        "4": {
           "name": "entity.name.function.directive.gone"
         }
       },
       "end": "$"
     },
-    "gone-bits-declaration": {
-      "comment": "GONE bits declaration; the body is a list of bit fields",
-      "begin": "(?<![\\w.])(type)([ \\t]+)(\\w+)([ \\t]+)(bits)([ \\t]*)(\\{)",
+    "gone-declaration": {
+      "comment": "GONE entity/query/world declaration; the body is a struct field list",
+      "begin": "(?<![\\w.])(type)([ \\t]+)([A-Za-z_][A-Za-z0-9_]*)([ \\t]+)(entity|query|world)([ \\t]*)(\\{)",
       "beginCaptures": {
         "1": {
           "name": "keyword.type.go"
@@ -3290,18 +3296,53 @@
           "name": "punctuation.definition.begin.bracket.curly.go"
         }
       },
-      "end": "(\\})",
+      "end": "\\}",
       "endCaptures": {
-        "1": {
+        "0": {
           "name": "punctuation.definition.end.bracket.curly.go"
         }
       },
       "patterns": [
         {
+          "include": "#struct_variables_types_fields"
+        },
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "gone-bits-declaration": {
+      "comment": "GONE bits declaration; the body is a list of bit fields",
+      "begin": "(?<![\\w.])(type)([ \\t]+)([A-Za-z_][A-Za-z0-9_]*)([ \\t]+)(bits)([ \\t]*)(\\{)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.type.go"
+        },
+        "3": {
+          "name": "entity.name.type.go"
+        },
+        "5": {
+          "name": "keyword.declaration.gone"
+        },
+        "7": {
+          "name": "punctuation.definition.begin.bracket.curly.go"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.end.bracket.curly.go"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
           "include": "#gone-bits-field"
         },
         {
-          "include": "#comments"
+          "include": "#terminators"
         },
         {
           "include": "#raw_string_literals"
@@ -3311,9 +3352,81 @@
         }
       ]
     },
+    "gone-group-declaration": {
+      "comment": "GONE declarations inside type ( ... )",
+      "patterns": [
+        {
+          "comment": "bits element of a type group",
+          "begin": "^([ \\t]*)([A-Za-z_][A-Za-z0-9_]*)([ \\t]+)(bits)([ \\t]*)(\\{)",
+          "beginCaptures": {
+            "2": {
+              "name": "entity.name.type.go"
+            },
+            "4": {
+              "name": "keyword.declaration.gone"
+            },
+            "6": {
+              "name": "punctuation.definition.begin.bracket.curly.go"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.end.bracket.curly.go"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#gone-bits-field"
+            },
+            {
+              "include": "#terminators"
+            },
+            {
+              "include": "#raw_string_literals"
+            },
+            {
+              "include": "#string_literals"
+            }
+          ]
+        },
+        {
+          "comment": "entity/query/world element of a type group",
+          "begin": "^([ \\t]*)([A-Za-z_][A-Za-z0-9_]*)([ \\t]+)(entity|query|world)([ \\t]*)(\\{)",
+          "beginCaptures": {
+            "2": {
+              "name": "entity.name.type.go"
+            },
+            "4": {
+              "name": "keyword.declaration.gone"
+            },
+            "6": {
+              "name": "punctuation.definition.begin.bracket.curly.go"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.end.bracket.curly.go"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#struct_variables_types_fields"
+            },
+            {
+              "include": "$self"
+            }
+          ]
+        }
+      ]
+    },
     "gone-bits-field": {
-      "comment": "bit field: Name Type : width",
-      "match": "^([ \\t]*)([A-Za-z_][A-Za-z0-9_]*)([ \\t]+)([\\w.]+)([ \\t]*)(?:(:)([ \\t]*)(\\d+))?",
+      "comment": "bit field: Name Type [: width]",
+      "match": "(?:^|(?<=[{;]))([ \\t]*)([A-Za-z_][A-Za-z0-9_]*)([ \\t]+)([\\w.]+)(?:([ \\t]*)(:)([ \\t]*)(0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO]?[0-7_]+|[1-9][0-9_]*|0)(?![\\w.]))?",
       "captures": {
         "2": {
           "name": "variable.other.property.gone"
@@ -3337,28 +3450,18 @@
         }
       }
     },
-    "gone-declaration": {
-      "comment": "GONE entity/query/world declaration",
-      "match": "(?<![\\w.])(type)([ \\t]+)(\\w+)([ \\t]+)(entity|query|world)(?=[ \\t]*\\{)",
-      "captures": {
-        "1": {
-          "name": "keyword.type.go"
-        },
-        "3": {
-          "name": "entity.name.type.go"
-        },
-        "5": {
-          "name": "keyword.declaration.gone"
-        }
-      }
+    "gone-keywords": {
+      "comment": "GONE declaration keywords outside a declaration",
+      "match": "(?<![\\w.])(?:entity|query|world|bits)(?!\\w)",
+      "name": "keyword.declaration.gone"
     }
   },
   "comment": [
     "Gone TextMate grammar.",
     "",
-    "Generated by extensions/vscode/dev/vendor-grammar.py from the Go grammar",
-    "shipped with VS Code (extensions/go/syntaxes/go.tmLanguage.json, MIT,",
-    "generated upstream from https://github.com/worlpaker/go-syntax).",
+    "Generated by dev/vendor-grammar.py from the Go grammar shipped with",
+    "VS Code (extensions/go/syntaxes/go.tmLanguage.json, MIT, generated",
+    "upstream from https://github.com/worlpaker/go-syntax, MIT).",
     "Do not edit by hand: edit the script and re-run it."
   ]
 }

@@ -3,63 +3,84 @@
 Расширение для `.gone` файлов: Go-синтаксис плюс конструкции GONE
 (`entity`/`query`/`world`/`bits`, директивы `//gone:`).
 
+В основном репозитории GONE оно подключено подмодулем
+`extensions/vscode-gone`.
+
 ## Как запустить
 
-1. Открыть корень репозитория в VS Code.
+1. Открыть корень репозитория GONE в VS Code.
 2. `F5` → конфигурация **Gone: Extension Development Host**
-   (она лежит в `.vscode/launch.json` и поднимает
-   `--extensionDevelopmentPath=$PWD/extensions/vscode`).
-3. В открывшемся окне посмотреть на `extensions/vscode/samples/demo.gone`.
+   (она лежит в `.vscode/launch.json` основного репозитория и поднимает
+   `--extensionDevelopmentPath=${workspaceFolder}/extensions/vscode-gone`).
+3. В открывшемся окне открыть `extensions/vscode-gone/samples/demo.gone`.
 
 После правок грамматики окно перезагружается по `Ctrl+R`; ничего
-устанавливать и пересобирать не нужно.
+устанавливать и пересобирать не нужно. Чтобы расширение работало и в обычных
+окнах, `.vscode/refresh-extension.sh` копирует его в профиль VS Code.
 
 ## Что подсвечивается
 
 | Конструкция | Что видно |
 |---|---|
 | `type Player entity {`, `type Q query {`, `type W world {` | `entity`/`query`/`world` — ключевые слова объявления |
+| тело `entity`/`query`/`world` | как поля `struct`: имя поля, тип, тег |
 | `type Color bits {` | слово `bits` и тело как список битовых полей |
-| `Red uint8 : 3` | имя поля, тип, `:` и ширина поля — раздельными scope |
+| `Red uint8 : 3`, `A bool : 1; B bool : 1` | имя поля, тип, `:` и ширина (любой целый литерал) — раздельными scope |
 | `_ uint64` (поле без ширины) | обычная строка битового поля |
+| `type ( Bullet entity { … } )` | то же внутри группы `type ( … )` |
+| `entity`/`query`/`world`/`bits` в других местах | ключевые слова: в `.gone` это ключевые слова везде (D50) |
 | `//gone:operator +` | директива: `gone`, `:` и имя директивы |
 | всё остальное | ровно так, как в обычном Go |
 
-Сниппеты: `entity`, `query`, `world`, `bits`, `gone:operator`.
+Сниппеты: `entity`, `query`, `world`, `bits`, `gone:operator` (он же `goneop`).
 
 ## Как это устроено
 
 `syntaxes/gone.tmLanguage.json` — это грамматика Go, которая поставляется
 внутри VS Code (`extensions/go/syntaxes/go.tmLanguage.json`, MIT), с корневым
-scope `source.go` → `source.gone` и добавленными правилами GONE.
-Пересобирается скриптом:
+scope `source.go` → `source.gone` и добавленными правилами GONE. Пересобирается
+скриптом (из корня расширения):
 
 ```sh
-python3 extensions/vscode/dev/vendor-grammar.py
+python3 dev/vendor-grammar.py            # VS Code ищется в обычных местах
+python3 dev/vendor-grammar.py --source path/to/go.tmLanguage.json
 ```
 
 Файл руками не правится: меняйте `dev/vendor-grammar.py` и перезапускайте.
+Скрипт подключает правила GONE к правилам Go `multi_types` (группы
+`type ( … )`) и `keywords`; если апстрим их переименует, скрипт остановится с
+ошибкой.
 
 Внутренние scope оставлены с суффиксом `.go` (`keyword.type.go`,
 `entity.name.type.go`, …). Это сделано намеренно: любая тема, настроенная
 на Go, красит `.gone` файлы правильно, без отдельных правил под Gone.
 Собственные scope расширения: `keyword.declaration.gone`,
 `variable.other.property.gone`, `punctuation.separator.gone`,
-`constant.numeric.width.gone`, `keyword.directive.gone`.
+`constant.numeric.width.gone`, `keyword.directive.gone`,
+`entity.name.function.directive.gone`.
 
 ## Ограничения
 
-- Это только подсветка: языка как такового нет, LSP нет. `gopls` про `.gone`
-  ничего не знает — переходы по определениям, диагностика и автодополнение
-  появятся только со своим сервером.
-- `entity`/`query`/`world`/`bits` распознаются лишь там, где они действительно
-  контекстные: после `type X` и при `{` на той же строке. `type X entity`
-  без тела подсвечивается как обычный Go-тип — так и задумано в языке.
-- Тело `bits` заканчивается на первой `}`; вложенных фигурных скобок в
-  битовых полях язык не допускает.
+- Это только подсветка. Расширение не запускает языковой сервер: переходы,
+  диагностика и автодополнение для `.gone` даёт `gopls` из тулчейна GONE
+  (подмодуль `tools`), а не стоковый `gopls`, и его надо подключать отдельно.
+- Ошибки, которые видит только компилятор, не подсвечиваются:
+  `type X entity` без `{`, слово-ключ в роли имени (`var entity = 1`),
+  несколько имён в поле `bits`, параметры типа у объявления GONE.
+- Набор слов объявлений зашит в грамматику. Если появятся слова, которые
+  вводят расширения GONE (`gone/doc/08.extensions.md`), их надо будет
+  добавить в `dev/vendor-grammar.py`.
 
 ## Проверка
 
-Открыть `samples/demo.gone` в окне Extension Development Host.
-`samples/highlight.png` — как этот файл выглядит в тёмной теме Dark Modern
-(рендер грамматики, не скриншот VS Code).
+`dev/tokenize.js` печатает scope каждого токена. Он берёт `vscode-textmate`
+и `vscode-oniguruma` из установленного VS Code, поэтому ничего ставить не
+нужно — достаточно запустить его Electron в режиме node:
+
+```sh
+ELECTRON_RUN_AS_NODE=1 code-executable dev/tokenize.js samples/demo.gone
+```
+
+(`code-executable` — сам бинарник VS Code, на Windows `Code.exe`, а не
+скрипт `code` из `bin/`.) С флагом `--go` файл разбирается грамматикой Go из
+VS Code: на обычном Go-коде вывод обеих грамматик должен совпадать.

@@ -5,6 +5,10 @@
   "version": "0.0.1",
   "publisher": "gone",
   "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/igadmg/vscode-gone.git"
+  },
   "engines": {
     "vscode": "^1.60.0"
   },

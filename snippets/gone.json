@@ -36,7 +36,10 @@
     "description": "GONE bits declaration (packed bit fields)"
   },
   "GONE operator directive": {
-    "prefix": "gone:operator",
+    "prefix": [
+      "gone:operator",
+      "goneop"
+    ],
     "body": [
       "//gone:operator ${1:+}"
     ],
