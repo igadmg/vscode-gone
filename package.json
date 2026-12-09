@@ -1,7 +1,7 @@
 {
   "name": "gone",
   "displayName": "Gone",
-  "description": "Gone language support: syntax highlighting, snippets and editor settings for .gone files",
+  "description": "Gone language support: syntax highlighting, snippets, editor settings and the gonepls language server for .gone files",
   "version": "0.0.1",
   "publisher": "gone",
   "license": "BSD-3-Clause",
@@ -10,7 +10,7 @@
     "url": "https://github.com/igadmg/vscode-gone.git"
   },
   "engines": {
-    "vscode": "^1.60.0"
+    "vscode": "^1.82.0"
   },
   "categories": [
     "Programming Languages"
@@ -53,6 +53,61 @@
         "editor.tabSize": 4,
         "editor.detectIndentation": false
       }
+    },
+    "commands": [
+      {
+        "command": "gone.restartServer",
+        "title": "Restart Server",
+        "category": "Gone"
+      }
+    ],
+    "configuration": {
+      "title": "Gone",
+      "properties": {
+        "gone.serverPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to gonepls. Empty: <gone.goroot>/bin/gonepls, then gonepls on PATH. Supports ${workspaceFolder} and ${env:NAME}."
+        },
+        "gone.goroot": {
+          "type": "string",
+          "default": "",
+          "description": "GOROOT of the GONE toolchain; its bin/ goes first on the server's PATH so go list uses GONE's go. Empty: GOROOT from the environment."
+        },
+        "gone.overlayPath": {
+          "type": "string",
+          "default": "",
+          "description": "Overlay manifest passed to gonepls as GONE_OVERLAY. Empty: <workspace>/.gone/overlay.json (written by `gone overlay` / `gone build`)."
+        },
+        "gone.serverArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra command-line flags for gonepls, e.g. [\"-rpc.trace\"]."
+        },
+        "gone.serverSettings": {
+          "type": "object",
+          "default": {},
+          "description": "gopls settings passed as initializationOptions."
+        }
+      }
     }
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:gone",
+    "workspaceContains:**/*.gone"
+  ],
+  "scripts": {
+    "build": "esbuild src/extension.js --bundle --platform=node --format=cjs --target=node18 --external:vscode --outfile=out/extension.js",
+    "watch": "npm run build -- --watch"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

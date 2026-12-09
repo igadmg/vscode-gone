@@ -59,11 +59,30 @@ python3 dev/vendor-grammar.py --source path/to/go.tmLanguage.json
 `constant.numeric.width.gone`, `keyword.directive.gone`,
 `entity.name.function.directive.gone`.
 
+## Языковой сервер (gonepls)
+
+Для языка `gone` расширение запускает `gonepls` (gopls из подмодуля `tools`,
+`tools/gopls/gonepls`) — без ассоциации `*.gone → go` и без Go-расширения.
+Клиент — `src/extension.js`, бандл — `out/extension.js` (`npm ci && npm run
+build`; `.vscode/refresh-extension.sh` основного репозитория пересобирает его
+сам, если исходник новее).
+
+| настройка | по умолчанию | что делает |
+|---|---|---|
+| `gone.goroot` | `GOROOT` окружения | `GOROOT` сервера; его `bin/` идёт первым в `PATH`, чтобы `go list` был из GONE |
+| `gone.serverPath` | `<goroot>/bin/gonepls`, затем `PATH` | путь к `gonepls` |
+| `gone.overlayPath` | `<workspace>/.gone/overlay.json` | манифест для `GONE_OVERLAY` (пишет `gone overlay` / `gone build`) |
+| `gone.serverArgs` | `[]` | флаги `gonepls`, например `["-rpc.trace"]` |
+| `gone.serverSettings` | `{}` | настройки gopls (`initializationOptions`) |
+
+В значениях работают `${workspaceFolder}` и `${env:NAME}`. Команда
+**Gone: Restart Server**; изменение любой `gone.*` настройки перезапускает
+сервер само. Лог — канал вывода **Gone**.
+
 ## Ограничения
 
-- Это только подсветка. Расширение не запускает языковой сервер: переходы,
-  диагностика и автодополнение для `.gone` даёт `gopls` из тулчейна GONE
-  (подмодуль `tools`), а не стоковый `gopls`, и его надо подключать отдельно.
+- Грамматика сама по себе не знает типов: переходы, диагностику и
+  автодополнение даёт `gonepls` (ниже).
 - Ошибки, которые видит только компилятор, не подсвечиваются:
   `type X entity` без `{`, слово-ключ в роли имени (`var entity = 1`),
   несколько имён в поле `bits`, параметры типа у объявления GONE.

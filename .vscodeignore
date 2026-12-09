@@ -2,6 +2,9 @@
 # NOTICE.md stays in: the MIT notices of the vendored grammar must ship with it.
 dev/**
 samples/**
+src/**
+node_modules/**
+package-lock.json
 .vscodeignore
 .gitignore
 *.vsix
