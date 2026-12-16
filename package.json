@@ -9,6 +9,10 @@
     "type": "git",
     "url": "https://github.com/igadmg/vscode-gone.git"
   },
+  "bugs": {
+    "url": "https://github.com/igadmg/vscode-gone/issues"
+  },
+  "icon": "images/icon.png",
   "engines": {
     "vscode": "^1.82.0"
   },
@@ -60,6 +64,11 @@
         "command": "gone.restartServer",
         "title": "Restart Server",
         "category": "Gone"
+      },
+      {
+        "command": "gone.installServer",
+        "title": "Install/Update gonepls",
+        "category": "Gone"
       }
     ],
     "configuration": {
@@ -68,7 +77,7 @@
         "gone.serverPath": {
           "type": "string",
           "default": "",
-          "description": "Path to gonepls. Empty: <gone.goroot>/bin/gonepls, then gonepls on PATH. Supports ${workspaceFolder} and ${env:NAME}."
+          "description": "Path to gonepls. Empty: <gone.goroot>/bin/gonepls, then gonepls on PATH; when it is missing, the extension offers to install it into <gone.goroot>/bin (Gone: Install/Update gonepls). Supports ${workspaceFolder} and ${env:NAME}."
         },
         "gone.goroot": {
           "type": "string",
@@ -99,17 +108,19 @@
   "main": "./out/extension.js",
   "activationEvents": [
     "onLanguage:gone",
-    "workspaceContains:**/*.gone",
-    "onCommand:gone.restartServer"
+    "workspaceContains:**/*.gone"
   ],
   "scripts": {
     "build": "esbuild src/extension.js --bundle --platform=node --format=cjs --target=node18 --external:vscode --outfile=out/extension.js",
-    "watch": "npm run build -- --watch"
+    "watch": "npm run build -- --watch",
+    "package": "vsce package",
+    "vscode:prepublish": "npm run build -- --minify"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"
   },
   "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2"
   }
 }

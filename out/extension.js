@@ -8396,11 +8396,11 @@ ${JSON.stringify(change, void 0, 4)}`);
         }
         return async.map(colorInformation, asColorInformation, token);
       }
-      function asColorPresentation(cp) {
-        let presentation = new code.ColorPresentation(cp.label);
-        presentation.additionalTextEdits = asTextEditsSync(cp.additionalTextEdits);
-        if (cp.textEdit) {
-          presentation.textEdit = asTextEdit(cp.textEdit);
+      function asColorPresentation(cp2) {
+        let presentation = new code.ColorPresentation(cp2.label);
+        presentation.additionalTextEdits = asTextEditsSync(cp2.additionalTextEdits);
+        if (cp2.textEdit) {
+          presentation.textEdit = asTextEdit(cp2.textEdit);
         }
         return presentation;
       }
@@ -16569,7 +16569,7 @@ var require_processes = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.terminate = void 0;
-    var cp = require("child_process");
+    var cp2 = require("child_process");
     var path_1 = require("path");
     var isWindows = process.platform === "win32";
     var isMacintosh = process.platform === "darwin";
@@ -16583,7 +16583,7 @@ var require_processes = __commonJS({
           if (cwd) {
             options.cwd = cwd;
           }
-          cp.execFileSync("taskkill", ["/T", "/F", "/PID", process2.pid.toString()], options);
+          cp2.execFileSync("taskkill", ["/T", "/F", "/PID", process2.pid.toString()], options);
           return true;
         } catch (err) {
           return false;
@@ -16591,7 +16591,7 @@ var require_processes = __commonJS({
       } else if (isLinux || isMacintosh) {
         try {
           var cmd = (0, path_1.join)(__dirname, "terminateProcess.sh");
-          var result = cp.spawnSync(cmd, [process2.pid.toString()]);
+          var result = cp2.spawnSync(cmd, [process2.pid.toString()]);
           return result.error ? false : true;
         } catch (err) {
           return false;
@@ -18050,7 +18050,7 @@ var require_main4 = __commonJS({
     };
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.SettingMonitor = exports2.LanguageClient = exports2.TransportKind = void 0;
-    var cp = require("child_process");
+    var cp2 = require("child_process");
     var fs2 = require("fs");
     var path2 = require("path");
     var vscode_1 = require("vscode");
@@ -18246,16 +18246,16 @@ var require_main4 = __commonJS({
               this._isDetached = !!result.detached;
               return { reader: new node_1.StreamMessageReader(result.reader), writer: new node_1.StreamMessageWriter(result.writer) };
             } else {
-              let cp2;
+              let cp3;
               if (ChildProcessInfo.is(result)) {
-                cp2 = result.process;
+                cp3 = result.process;
                 this._isDetached = result.detached;
               } else {
-                cp2 = result;
+                cp3 = result;
                 this._isDetached = false;
               }
-              cp2.stderr.on("data", (data) => this.outputChannel.append(Is.string(data) ? data : data.toString(encoding)));
-              return { reader: new node_1.StreamMessageReader(cp2.stdout), writer: new node_1.StreamMessageWriter(cp2.stdin) };
+              cp3.stderr.on("data", (data) => this.outputChannel.append(Is.string(data) ? data : data.toString(encoding)));
+              return { reader: new node_1.StreamMessageReader(cp3.stdout), writer: new node_1.StreamMessageWriter(cp3.stdin) };
             }
           });
         }
@@ -18304,7 +18304,7 @@ var require_main4 = __commonJS({
               }
               args.push(`--clientProcessId=${process.pid.toString()}`);
               if (transport === TransportKind.ipc || transport === TransportKind.stdio) {
-                const serverProcess = cp.spawn(runtime, args, execOptions);
+                const serverProcess = cp2.spawn(runtime, args, execOptions);
                 if (!serverProcess || !serverProcess.pid) {
                   return handleChildProcessStartError(serverProcess, `Launching server using runtime ${runtime} failed.`);
                 }
@@ -18318,7 +18318,7 @@ var require_main4 = __commonJS({
                 }
               } else if (transport === TransportKind.pipe) {
                 return (0, node_1.createClientPipeTransport)(pipeName).then((transport2) => {
-                  const process2 = cp.spawn(runtime, args, execOptions);
+                  const process2 = cp2.spawn(runtime, args, execOptions);
                   if (!process2 || !process2.pid) {
                     return handleChildProcessStartError(process2, `Launching server using runtime ${runtime} failed.`);
                   }
@@ -18331,7 +18331,7 @@ var require_main4 = __commonJS({
                 });
               } else if (Transport.isSocket(transport)) {
                 return (0, node_1.createClientSocketTransport)(transport.port).then((transport2) => {
-                  const process2 = cp.spawn(runtime, args, execOptions);
+                  const process2 = cp2.spawn(runtime, args, execOptions);
                   if (!process2 || !process2.pid) {
                     return handleChildProcessStartError(process2, `Launching server using runtime ${runtime} failed.`);
                   }
@@ -18364,7 +18364,7 @@ var require_main4 = __commonJS({
                 options.cwd = serverWorkingDir;
                 options.silent = true;
                 if (transport === TransportKind.ipc || transport === TransportKind.stdio) {
-                  const sp = cp.fork(node.module, args || [], options);
+                  const sp = cp2.fork(node.module, args || [], options);
                   assertStdio(sp);
                   this._serverProcess = sp;
                   sp.stderr.on("data", (data) => this.outputChannel.append(Is.string(data) ? data : data.toString(encoding)));
@@ -18376,7 +18376,7 @@ var require_main4 = __commonJS({
                   }
                 } else if (transport === TransportKind.pipe) {
                   (0, node_1.createClientPipeTransport)(pipeName).then((transport2) => {
-                    const sp = cp.fork(node.module, args || [], options);
+                    const sp = cp2.fork(node.module, args || [], options);
                     assertStdio(sp);
                     this._serverProcess = sp;
                     sp.stderr.on("data", (data) => this.outputChannel.append(Is.string(data) ? data : data.toString(encoding)));
@@ -18387,7 +18387,7 @@ var require_main4 = __commonJS({
                   }, reject);
                 } else if (Transport.isSocket(transport)) {
                   (0, node_1.createClientSocketTransport)(transport.port).then((transport2) => {
-                    const sp = cp.fork(node.module, args || [], options);
+                    const sp = cp2.fork(node.module, args || [], options);
                     assertStdio(sp);
                     this._serverProcess = sp;
                     sp.stderr.on("data", (data) => this.outputChannel.append(Is.string(data) ? data : data.toString(encoding)));
@@ -18417,7 +18417,7 @@ var require_main4 = __commonJS({
             const options = Object.assign({}, command.options);
             options.cwd = options.cwd || serverWorkingDir;
             if (transport === void 0 || transport === TransportKind.stdio) {
-              const serverProcess = cp.spawn(command.command, args, options);
+              const serverProcess = cp2.spawn(command.command, args, options);
               if (!serverProcess || !serverProcess.pid) {
                 return handleChildProcessStartError(serverProcess, `Launching server using command ${command.command} failed.`);
               }
@@ -18427,7 +18427,7 @@ var require_main4 = __commonJS({
               return Promise.resolve({ reader: new node_1.StreamMessageReader(serverProcess.stdout), writer: new node_1.StreamMessageWriter(serverProcess.stdin) });
             } else if (transport === TransportKind.pipe) {
               return (0, node_1.createClientPipeTransport)(pipeName).then((transport2) => {
-                const serverProcess = cp.spawn(command.command, args, options);
+                const serverProcess = cp2.spawn(command.command, args, options);
                 if (!serverProcess || !serverProcess.pid) {
                   return handleChildProcessStartError(serverProcess, `Launching server using command ${command.command} failed.`);
                 }
@@ -18441,7 +18441,7 @@ var require_main4 = __commonJS({
               });
             } else if (Transport.isSocket(transport)) {
               return (0, node_1.createClientSocketTransport)(transport.port).then((transport2) => {
-                const serverProcess = cp.spawn(command.command, args, options);
+                const serverProcess = cp2.spawn(command.command, args, options);
                 if (!serverProcess || !serverProcess.pid) {
                   return handleChildProcessStartError(serverProcess, `Launching server using command ${command.command} failed.`);
                 }
@@ -18566,6 +18566,7 @@ var require_node3 = __commonJS({
 });
 
 // src/extension.js
+var cp = require("child_process");
 var fs = require("fs");
 var path = require("path");
 var vscode = require("vscode");
@@ -18631,8 +18632,13 @@ async function start(context) {
   if (!server || !isFile(server)) {
     const msg = server ? `Gone: gonepls not found at ${server}.` : 'Gone: gonepls not found: set "gone.serverPath" or "gone.goroot", or put gonepls on PATH.';
     output.appendLine(msg);
-    vscode.window.showErrorMessage(msg, "Open Settings").then((pick) => {
-      if (pick) {
+    const canInstall = goroot && !config().get("serverPath") && hasServerSources(goroot);
+    const actions = canInstall ? ["Install gonepls", "Open Settings"] : ["Open Settings"];
+    const hint = goroot && !canInstall && !config().get("serverPath") ? ` A GONE installation ships it in ${path.join(goroot, "bin")}: reinstall GONE, or set "gone.serverPath".` : "";
+    vscode.window.showErrorMessage(msg + hint, ...actions).then((pick) => {
+      if (pick === "Install gonepls") {
+        vscode.commands.executeCommand("gone.installServer");
+      } else if (pick) {
         vscode.commands.executeCommand("workbench.action.openSettings", "gone.");
       }
     });
@@ -18691,6 +18697,63 @@ async function stop() {
     }
   }
 }
+function hasServerSources(goroot) {
+  return isFile(goTool(goroot)) && isFile(path.join(goroot, "tools", "gopls", "gonepls", "main.go"));
+}
+function goTool(goroot) {
+  return path.join(goroot, "bin", "go" + exe);
+}
+function runLogged(command, args, options) {
+  output.appendLine(`> ${command} ${args.join(" ")}`);
+  return new Promise((resolve2, reject) => {
+    const p = cp.spawn(command, args, options);
+    p.stdout.on("data", (d) => output.append(d.toString()));
+    p.stderr.on("data", (d) => output.append(d.toString()));
+    p.on("error", reject);
+    p.on("close", (code) => code === 0 ? resolve2() : reject(new Error(`${path.basename(command)} exited with ${code}`)));
+  });
+}
+async function installServer(context) {
+  const { goroot } = resolve();
+  if (!goroot || !isFile(goTool(goroot))) {
+    const msg = 'Gone: set "gone.goroot" to the GONE toolchain to install gonepls.';
+    vscode.window.showErrorMessage(msg, "Open Settings").then((pick) => {
+      if (pick) {
+        vscode.commands.executeCommand("workbench.action.openSettings", "gone.goroot");
+      }
+    });
+    return;
+  }
+  const mod = path.join(goroot, "tools", "gopls");
+  if (!hasServerSources(goroot)) {
+    vscode.window.showErrorMessage(
+      `Gone: no gonepls sources in ${path.join(goroot, "tools")}. A GONE installation ships gonepls in ${path.join(goroot, "bin")}: reinstall GONE to update it. In a checkout of the GONE repository run "git submodule update --init tools".`
+    );
+    return;
+  }
+  const env = Object.assign({}, process.env, {
+    GOROOT: goroot,
+    PATH: path.join(goroot, "bin") + path.delimiter + (process.env.PATH || ""),
+    GOBIN: path.join(goroot, "bin"),
+    GOTOOLCHAIN: "local",
+    GO111MODULE: "on",
+    GOWORK: "off"
+  });
+  await stop();
+  output.show(true);
+  try {
+    await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Notification, title: "Gone: installing gonepls" },
+      () => runLogged(goTool(goroot), ["install", "./gonepls"], { cwd: mod, env })
+    );
+  } catch (err) {
+    vscode.window.showErrorMessage(`Gone: installing gonepls failed: ${err.message} (see the "Gone" output).`);
+    return;
+  }
+  output.appendLine(`installed ${path.join(goroot, "bin", "gonepls" + exe)}`);
+  vscode.window.showInformationMessage("Gone: gonepls installed.");
+  await start(context);
+}
 async function activate(context) {
   output = vscode.window.createOutputChannel("Gone");
   context.subscriptions.push(output);
@@ -18699,6 +18762,7 @@ async function activate(context) {
       await stop();
       await start(context);
     }),
+    vscode.commands.registerCommand("gone.installServer", () => installServer(context)),
     vscode.workspace.onDidChangeConfiguration(async (e) => {
       if (e.affectsConfiguration("gone")) {
         await stop();

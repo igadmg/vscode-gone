@@ -7,6 +7,7 @@
 // $GONE_OVERLAY. See gone/doc/15.editor.md in the GONE repository.
 'use strict';
 
+const cp = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const vscode = require('vscode');
@@ -89,8 +90,18 @@ async function start(context) {
 			? `Gone: gonepls not found at ${server}.`
 			: 'Gone: gonepls not found: set "gone.serverPath" or "gone.goroot", or put gonepls on PATH.';
 		output.appendLine(msg);
-		vscode.window.showErrorMessage(msg, 'Open Settings').then((pick) => {
-			if (pick) {
+		// Like the Go extension with gopls: offer to install it. A GONE
+		// installation ships gonepls in its bin/; a checkout of the GONE
+		// repository has its sources (tools submodule) and can build it.
+		const canInstall = goroot && !config().get('serverPath') && hasServerSources(goroot);
+		const actions = canInstall ? ['Install gonepls', 'Open Settings'] : ['Open Settings'];
+		const hint = goroot && !canInstall && !config().get('serverPath')
+			? ` A GONE installation ships it in ${path.join(goroot, 'bin')}: reinstall GONE, or set "gone.serverPath".`
+			: '';
+		vscode.window.showErrorMessage(msg + hint, ...actions).then((pick) => {
+			if (pick === 'Install gonepls') {
+				vscode.commands.executeCommand('gone.installServer');
+			} else if (pick) {
 				vscode.commands.executeCommand('workbench.action.openSettings', 'gone.');
 			}
 		});
@@ -155,6 +166,79 @@ async function stop() {
 	}
 }
 
+// hasServerSources reports whether goroot is a checkout of the GONE
+// repository with the gonepls sources (the tools submodule).
+function hasServerSources(goroot) {
+	return isFile(goTool(goroot)) && isFile(path.join(goroot, 'tools', 'gopls', 'gonepls', 'main.go'));
+}
+
+function goTool(goroot) {
+	return path.join(goroot, 'bin', 'go' + exe);
+}
+
+// runLogged runs a command, copying its output to the "Gone" channel.
+function runLogged(command, args, options) {
+	output.appendLine(`> ${command} ${args.join(' ')}`);
+	return new Promise((resolve, reject) => {
+		const p = cp.spawn(command, args, options);
+		p.stdout.on('data', (d) => output.append(d.toString()));
+		p.stderr.on('data', (d) => output.append(d.toString()));
+		p.on('error', reject);
+		p.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`${path.basename(command)} exited with ${code}`))));
+	});
+}
+
+// installServer installs gonepls into <gone.goroot>/bin the way
+// gone/scripts/install-gonepls.sh does: a local `go install ./gonepls` in
+// <goroot>/tools/gopls with the toolchain's own go. Only a checkout of the
+// GONE repository has these sources; a GONE installation ships gonepls in
+// bin/ and is updated by reinstalling it. The fork keeps its upstream module
+// paths and a replace directive, so `go install path@version` cannot fetch
+// it.
+async function installServer(context) {
+	const { goroot } = resolve();
+	if (!goroot || !isFile(goTool(goroot))) {
+		const msg = 'Gone: set "gone.goroot" to the GONE toolchain to install gonepls.';
+		vscode.window.showErrorMessage(msg, 'Open Settings').then((pick) => {
+			if (pick) {
+				vscode.commands.executeCommand('workbench.action.openSettings', 'gone.goroot');
+			}
+		});
+		return;
+	}
+	const mod = path.join(goroot, 'tools', 'gopls');
+	if (!hasServerSources(goroot)) {
+		vscode.window.showErrorMessage(
+			`Gone: no gonepls sources in ${path.join(goroot, 'tools')}. A GONE installation ships gonepls in ${path.join(goroot, 'bin')}: reinstall GONE to update it. In a checkout of the GONE repository run "git submodule update --init tools".`,
+		);
+		return;
+	}
+
+	const env = Object.assign({}, process.env, {
+		GOROOT: goroot,
+		PATH: path.join(goroot, 'bin') + path.delimiter + (process.env.PATH || ''),
+		GOBIN: path.join(goroot, 'bin'),
+		GOTOOLCHAIN: 'local',
+		GO111MODULE: 'on',
+		GOWORK: 'off',
+	});
+	// A running gonepls.exe cannot be replaced on Windows.
+	await stop();
+	output.show(true);
+	try {
+		await vscode.window.withProgress(
+			{ location: vscode.ProgressLocation.Notification, title: 'Gone: installing gonepls' },
+			() => runLogged(goTool(goroot), ['install', './gonepls'], { cwd: mod, env }),
+		);
+	} catch (err) {
+		vscode.window.showErrorMessage(`Gone: installing gonepls failed: ${err.message} (see the "Gone" output).`);
+		return;
+	}
+	output.appendLine(`installed ${path.join(goroot, 'bin', 'gonepls' + exe)}`);
+	vscode.window.showInformationMessage('Gone: gonepls installed.');
+	await start(context);
+}
+
 async function activate(context) {
 	output = vscode.window.createOutputChannel('Gone');
 	context.subscriptions.push(output);
@@ -164,6 +248,7 @@ async function activate(context) {
 			await stop();
 			await start(context);
 		}),
+		vscode.commands.registerCommand('gone.installServer', () => installServer(context)),
 		vscode.workspace.onDidChangeConfiguration(async (e) => {
 			if (e.affectsConfiguration('gone')) {
 				await stop();
