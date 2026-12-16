@@ -89,6 +89,12 @@
           "default": "",
           "description": "Overlay manifest passed to gonepls as GONE_OVERLAY. Empty: <workspace>/.gone/overlay.json (written by `gone overlay` / `gone build`)."
         },
+        "gone.serveGoFiles": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Serve the .go files with gonepls too. Turn it on in GONE workspaces, together with \"go.useLanguageServer\": false: the .go files of a GONE package use what its .gone files declare and the toolchain generates, which only gonepls sees."
+        },
         "gone.serverArgs": {
           "type": "array",
           "items": {

@@ -217,6 +217,18 @@ async function start(context) {
 	output.appendLine(`  GOROOT=${env.GOROOT || ''}`);
 	output.appendLine(`  GONE_OVERLAY=${env.GONE_OVERLAY || ''}`);
 
+	// gone.serveGoFiles: gonepls serves the .go files too. In a GONE
+	// package the .go files use what the .gone files declare and what the
+	// toolchain generates for them; only gonepls sees those, the Go
+	// extension's gopls reports them as undefined.
+	const serveGo = !!config().get('serveGoFiles');
+	const selector = [{ scheme: 'file', language: 'gone' }];
+	if (serveGo) {
+		selector.push({ scheme: 'file', language: 'go' });
+		output.appendLine('  serving .go files too (gone.serveGoFiles)');
+		warnGoServer();
+	}
+
 	const root = firstFolder();
 	const run = { command: server, args: flags, options: { env, cwd: root } };
 	client = new LanguageClient(
@@ -224,7 +236,7 @@ async function start(context) {
 		'Gone (gonepls)',
 		{ run, debug: run },
 		{
-			documentSelector: [{ scheme: 'file', language: 'gone' }],
+			documentSelector: selector,
 			workspaceFolder: vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0],
 			outputChannel: output,
 			revealOutputChannelOn: RevealOutputChannelOn.Never,
@@ -263,6 +275,33 @@ async function stop() {
 // repository with the gonepls sources (the tools submodule).
 function hasServerSources(goroot) {
 	return isFile(goTool(goroot)) && isFile(path.join(goroot, 'tools', 'gopls', 'gonepls', 'main.go'));
+}
+
+// warnGoServer reports the Go extension's own gopls running beside a
+// gonepls that serves .go files: every .go file would be served twice.
+function warnGoServer() {
+	const goCfg = vscode.workspace.getConfiguration('go');
+	if (!vscode.extensions.getExtension('golang.go') || goCfg.get('useLanguageServer') === false) {
+		return;
+	}
+	vscode.window
+		.showWarningMessage(
+			'Gone: gonepls serves the .go files (gone.serveGoFiles), and the Go extension runs its own gopls for them too. Turn off the Go extension\'s language server in this workspace?',
+			'Turn Off',
+		)
+		.then(async (pick) => {
+			if (pick !== 'Turn Off') {
+				return;
+			}
+			await goCfg.update('useLanguageServer', false, vscode.ConfigurationTarget.Workspace);
+			const reload = await vscode.window.showInformationMessage(
+				'Gone: "go.useLanguageServer" is off for this workspace; reload the window to stop the Go extension\'s gopls.',
+				'Reload Window',
+			);
+			if (reload) {
+				vscode.commands.executeCommand('workbench.action.reloadWindow');
+			}
+		});
 }
 
 function goTool(goroot) {

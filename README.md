@@ -36,6 +36,24 @@ as the Go extension installs gopls: when it is missing, it offers to run
 `<gone.goroot>/tools/gopls`, which puts the binary into `<gone.goroot>/bin`.
 **Gone: Install/Update gonepls** does the same at any time.
 
+### One server for `.go` and `.gone`
+
+In a GONE package the `.go` files use what its `.gone` files declare and
+what the toolchain generates for them. The Go extension's gopls does not see
+either and reports them as undefined. In a GONE workspace let gonepls serve
+the `.go` files too and turn off the Go extension's language server; its
+debugging and test support stay:
+
+```jsonc
+{
+    "gone.serveGoFiles": true,
+    "go.useLanguageServer": false
+}
+```
+
+With `gone.serveGoFiles` on and the Go extension's server still running, the
+extension offers to turn that one off for the workspace.
+
 gonepls finds the Go text of a `.gone` file through the overlay manifest
 that every `gone build`/`gone test`/`gone generate` writes to
 `<module>/.gone/overlay.json`; `gone overlay ./...` writes it without a
@@ -48,6 +66,7 @@ build. A rebuild is picked up without restarting the server.
 | `gone.goroot` | `GOROOT` | the GONE toolchain; its `bin/` goes first on the server's `PATH` |
 | `gone.serverPath` | `<gone.goroot>/bin/gonepls`, then `PATH` | gonepls binary |
 | `gone.overlayPath` | `<workspace>/.gone/overlay.json` | overlay manifest (`GONE_OVERLAY`) |
+| `gone.serveGoFiles` | `false` | gonepls serves `.go` files too (with `go.useLanguageServer: false`) |
 | `gone.serverArgs` | `[]` | extra gonepls flags, e.g. `["-rpc.trace"]` |
 | `gone.serverSettings` | `{}` | gopls settings, passed as initialization options |
 
