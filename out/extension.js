@@ -1,3 +1,4 @@
+"use strict";
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {
   try {
@@ -53,8 +54,8 @@ var require_is = __commonJS({
       if (value instanceof Promise) {
         return value;
       } else if (thenable(value)) {
-        return new Promise((resolve, reject) => {
-          value.then((resolved) => resolve(resolved), (error2) => reject(error2));
+        return new Promise((resolve2, reject) => {
+          value.then((resolved) => resolve2(resolved), (error2) => reject(error2));
         });
       } else {
         return Promise.resolve(value);
@@ -1065,8 +1066,8 @@ var require_semaphore = __commonJS({
         this._waiting = [];
       }
       lock(thunk) {
-        return new Promise((resolve, reject) => {
-          this._waiting.push({ thunk, resolve, reject });
+        return new Promise((resolve2, reject) => {
+          this._waiting.push({ thunk, resolve: resolve2, reject });
           this.runNext();
         });
       }
@@ -2556,9 +2557,9 @@ ${JSON.stringify(message, null, 4)}`);
           if (typeof cancellationStrategy.sender.enableCancellation === "function") {
             cancellationStrategy.sender.enableCancellation(requestMessage);
           }
-          return new Promise(async (resolve, reject) => {
+          return new Promise(async (resolve2, reject) => {
             const resolveWithCleanup = (r) => {
-              resolve(r);
+              resolve2(r);
               cancellationStrategy.sender.cleanup(id);
               disposable?.dispose();
             };
@@ -2969,10 +2970,10 @@ var require_ril = __commonJS({
         return api_1.Disposable.create(() => this.stream.off("end", listener));
       }
       write(data, encoding) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve2, reject) => {
           const callback = (error) => {
             if (error === void 0 || error === null) {
-              resolve();
+              resolve2();
             } else {
               reject(error);
             }
@@ -3224,10 +3225,10 @@ var require_main = __commonJS({
     exports2.generateRandomPipeName = generateRandomPipeName;
     function createClientPipeTransport(pipeName, encoding = "utf-8") {
       let connectResolve;
-      const connected = new Promise((resolve, _reject) => {
-        connectResolve = resolve;
+      const connected = new Promise((resolve2, _reject) => {
+        connectResolve = resolve2;
       });
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve2, reject) => {
         let server = (0, net_1.createServer)((socket) => {
           server.close();
           connectResolve([
@@ -3238,7 +3239,7 @@ var require_main = __commonJS({
         server.on("error", reject);
         server.listen(pipeName, () => {
           server.removeListener("error", reject);
-          resolve({
+          resolve2({
             onConnected: () => {
               return connected;
             }
@@ -3257,10 +3258,10 @@ var require_main = __commonJS({
     exports2.createServerPipeTransport = createServerPipeTransport;
     function createClientSocketTransport(port, encoding = "utf-8") {
       let connectResolve;
-      const connected = new Promise((resolve, _reject) => {
-        connectResolve = resolve;
+      const connected = new Promise((resolve2, _reject) => {
+        connectResolve = resolve2;
       });
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve2, reject) => {
         const server = (0, net_1.createServer)((socket) => {
           server.close();
           connectResolve([
@@ -3271,7 +3272,7 @@ var require_main = __commonJS({
         server.on("error", reject);
         server.listen(port, "127.0.0.1", () => {
           server.removeListener("error", reject);
-          resolve({
+          resolve2({
             onConnected: () => {
               return connected;
             }
@@ -3296,12 +3297,12 @@ var require_main = __commonJS({
       const candidate = value;
       return candidate.write !== void 0 && candidate.addListener !== void 0;
     }
-    function createMessageConnection(input, output, logger, options) {
+    function createMessageConnection(input, output2, logger, options) {
       if (!logger) {
         logger = api_1.NullLogger;
       }
       const reader = isReadableStream(input) ? new StreamMessageReader(input) : input;
-      const writer = isWritableStream(output) ? new StreamMessageWriter(output) : output;
+      const writer = isWritableStream(output2) ? new StreamMessageWriter(output2) : output2;
       if (api_1.ConnectionStrategy.is(options)) {
         options = { connectionStrategy: options };
       }
@@ -6262,11 +6263,11 @@ var require_connection2 = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.createProtocolConnection = void 0;
     var vscode_jsonrpc_1 = require_main();
-    function createProtocolConnection(input, output, logger, options) {
+    function createProtocolConnection(input, output2, logger, options) {
       if (vscode_jsonrpc_1.ConnectionStrategy.is(options)) {
         options = { connectionStrategy: options };
       }
-      return (0, vscode_jsonrpc_1.createMessageConnection)(input, output, logger, options);
+      return (0, vscode_jsonrpc_1.createMessageConnection)(input, output2, logger, options);
     }
     exports2.createProtocolConnection = createProtocolConnection;
   }
@@ -6339,8 +6340,8 @@ var require_main3 = __commonJS({
     var node_1 = require_node();
     __exportStar(require_node(), exports2);
     __exportStar(require_api2(), exports2);
-    function createProtocolConnection(input, output, logger, options) {
-      return (0, node_1.createMessageConnection)(input, output, logger, options);
+    function createProtocolConnection(input, output2, logger, options) {
+      return (0, node_1.createMessageConnection)(input, output2, logger, options);
     }
     exports2.createProtocolConnection = createProtocolConnection;
   }
@@ -6367,8 +6368,8 @@ var require_async = __commonJS({
           this.cancelTimeout();
         }
         if (!this.completionPromise) {
-          this.completionPromise = new Promise((resolve) => {
-            this.onSuccess = resolve;
+          this.completionPromise = new Promise((resolve2) => {
+            this.onSuccess = resolve2;
           }).then(() => {
             this.completionPromise = void 0;
             this.onSuccess = void 0;
@@ -6421,8 +6422,8 @@ var require_async = __commonJS({
         this._waiting = [];
       }
       lock(thunk) {
-        return new Promise((resolve, reject) => {
-          this._waiting.push({ thunk, resolve, reject });
+        return new Promise((resolve2, reject) => {
+          this._waiting.push({ thunk, resolve: resolve2, reject });
           this.runNext();
         });
       }
@@ -6537,9 +6538,9 @@ var require_async = __commonJS({
         if (token !== void 0 && token.isCancellationRequested) {
           break;
         }
-        index = await new Promise((resolve) => {
+        index = await new Promise((resolve2) => {
           (0, vscode_languageserver_protocol_1.RAL)().timer.setImmediate(() => {
-            resolve(convertBatch(index));
+            resolve2(convertBatch(index));
           });
         });
       }
@@ -6568,9 +6569,9 @@ var require_async = __commonJS({
         if (token !== void 0 && token.isCancellationRequested) {
           break;
         }
-        index = await new Promise((resolve) => {
+        index = await new Promise((resolve2) => {
           (0, vscode_languageserver_protocol_1.RAL)().timer.setImmediate(() => {
-            resolve(convertBatch(index));
+            resolve2(convertBatch(index));
           });
         });
       }
@@ -6598,9 +6599,9 @@ var require_async = __commonJS({
         if (token !== void 0 && token.isCancellationRequested) {
           break;
         }
-        index = await new Promise((resolve) => {
+        index = await new Promise((resolve2) => {
           (0, vscode_languageserver_protocol_1.RAL)().timer.setImmediate(() => {
-            resolve(runBatch(index));
+            resolve2(runBatch(index));
           });
         });
       }
@@ -8844,8 +8845,8 @@ var require_progressPart = __commonJS({
             this._client.sendNotification(vscode_languageserver_protocol_1.WorkDoneProgressCancelNotification.type, { token: this._token });
           });
           this.report(params);
-          return new Promise((resolve, reject) => {
-            this._resolve = resolve;
+          return new Promise((resolve2, reject) => {
+            this._resolve = resolve2;
             this._reject = reject;
           });
         });
@@ -9361,7 +9362,7 @@ var require_brace_expansion = __commonJS({
       if (str.substr(0, 2) === "{}") {
         str = "\\{\\}" + str.substr(2);
       }
-      return expand(
+      return expand2(
         escapeBraces(str),
         max,
         maxLength,
@@ -9456,7 +9457,7 @@ var require_brace_expansion = __commonJS({
       }
       return N;
     }
-    function expand(str, max, maxLength, maxDepth, depth, maxRewrites, budget, isTop) {
+    function expand2(str, max, maxLength, maxDepth, depth, maxRewrites, budget, isTop) {
       budget.remaining -= CALL_STEPS;
       if (depth > maxDepth) {
         return [str];
@@ -9540,7 +9541,7 @@ var require_brace_expansion = __commonJS({
             return literal();
           }
           if (n.length === 1 && n[0] !== void 0) {
-            n = expand(
+            n = expand2(
               n[0],
               max,
               maxLength,
@@ -9582,7 +9583,7 @@ var require_brace_expansion = __commonJS({
           values = [];
           var valuesLength = 0;
           outer: for (var j = 0; j < n.length; j++) {
-            var expanded = expand(
+            var expanded = expand2(
               n[j],
               max,
               maxLength,
@@ -9643,7 +9644,7 @@ var require_minimatch = __commonJS({
     minimatch.sep = path2.sep;
     var GLOBSTAR = /* @__PURE__ */ Symbol("globstar **");
     minimatch.GLOBSTAR = GLOBSTAR;
-    var expand = require_brace_expansion();
+    var expand2 = require_brace_expansion();
     var plTypes = {
       "!": { open: "(?:(?!(?:", close: "))[^/]*?)" },
       "?": { open: "(?:", close: ")?" },
@@ -9694,7 +9695,7 @@ var require_minimatch = __commonJS({
       if (options.nobrace || !/\{(?:(?!\{).)*\}/.test(pattern)) {
         return [pattern];
       }
-      return expand(pattern);
+      return expand2(pattern);
     };
     var MAX_PATTERN_LENGTH = 1024 * 64;
     var assertValidPattern = (pattern) => {
@@ -11834,7 +11835,7 @@ var require_configuration = __commonJS({
       initialize() {
         let client2 = this._client;
         client2.onRequest(vscode_languageserver_protocol_1.ConfigurationRequest.type, (params, token) => {
-          let configuration2 = (params2) => {
+          let configuration = (params2) => {
             let result = [];
             for (let item of params2.items) {
               let resource = item.scopeUri !== void 0 && item.scopeUri !== null ? this._client.protocol2CodeConverter.asUri(item.scopeUri) : void 0;
@@ -11843,7 +11844,7 @@ var require_configuration = __commonJS({
             return result;
           };
           let middleware = client2.middleware.workspace;
-          return middleware && middleware.configuration ? middleware.configuration(params, token, configuration2) : configuration2(params, token);
+          return middleware && middleware.configuration ? middleware.configuration(params, token, configuration) : configuration(params, token);
         });
       }
       getConfiguration(resource, section) {
@@ -11853,17 +11854,17 @@ var require_configuration = __commonJS({
           if (index === -1) {
             result = toJSONObject(vscode_1.workspace.getConfiguration(void 0, resource).get(section));
           } else {
-            let config = vscode_1.workspace.getConfiguration(section.substr(0, index), resource);
-            if (config) {
-              result = toJSONObject(config.get(section.substr(index + 1)));
+            let config2 = vscode_1.workspace.getConfiguration(section.substr(0, index), resource);
+            if (config2) {
+              result = toJSONObject(config2.get(section.substr(index + 1)));
             }
           }
         } else {
-          let config = vscode_1.workspace.getConfiguration(void 0, resource);
+          let config2 = vscode_1.workspace.getConfiguration(void 0, resource);
           result = {};
-          for (let key of Object.keys(config)) {
-            if (config.has(key)) {
-              result[key] = toJSONObject(config.get(key));
+          for (let key of Object.keys(config2)) {
+            if (config2.has(key)) {
+              result[key] = toJSONObject(config2.get(key));
             }
           }
         }
@@ -11972,8 +11973,8 @@ var require_configuration = __commonJS({
         });
       }
       extractSettingsInformation(keys) {
-        function ensurePath(config, path2) {
-          let current = config;
+        function ensurePath(config2, path2) {
+          let current = config2;
           for (let i = 0; i < path2.length - 1; i++) {
             let obj = current[path2[i]];
             if (!obj) {
@@ -11989,15 +11990,15 @@ var require_configuration = __commonJS({
         for (let i = 0; i < keys.length; i++) {
           let key = keys[i];
           let index = key.indexOf(".");
-          let config = null;
+          let config2 = null;
           if (index >= 0) {
-            config = vscode_1.workspace.getConfiguration(key.substr(0, index), resource).get(key.substr(index + 1));
+            config2 = vscode_1.workspace.getConfiguration(key.substr(0, index), resource).get(key.substr(index + 1));
           } else {
-            config = vscode_1.workspace.getConfiguration(void 0, resource).get(key);
+            config2 = vscode_1.workspace.getConfiguration(void 0, resource).get(key);
           }
-          if (config) {
+          if (config2) {
             let path2 = keys[i].split(".");
-            ensurePath(result, path2)[path2[path2.length - 1]] = toJSONObject(config);
+            ensurePath(result, path2)[path2[path2.length - 1]] = toJSONObject(config2);
           }
         }
         return result;
@@ -12651,12 +12652,12 @@ var require_signatureHelp = __commonJS({
         super(client2, vscode_languageserver_protocol_1.SignatureHelpRequest.type);
       }
       fillClientCapabilities(capabilities) {
-        let config = (0, features_1.ensure)((0, features_1.ensure)(capabilities, "textDocument"), "signatureHelp");
-        config.dynamicRegistration = true;
-        config.signatureInformation = { documentationFormat: [vscode_languageserver_protocol_1.MarkupKind.Markdown, vscode_languageserver_protocol_1.MarkupKind.PlainText] };
-        config.signatureInformation.parameterInformation = { labelOffsetSupport: true };
-        config.signatureInformation.activeParameterSupport = true;
-        config.contextSupport = true;
+        let config2 = (0, features_1.ensure)((0, features_1.ensure)(capabilities, "textDocument"), "signatureHelp");
+        config2.dynamicRegistration = true;
+        config2.signatureInformation = { documentationFormat: [vscode_languageserver_protocol_1.MarkupKind.Markdown, vscode_languageserver_protocol_1.MarkupKind.PlainText] };
+        config2.signatureInformation.parameterInformation = { labelOffsetSupport: true };
+        config2.signatureInformation.activeParameterSupport = true;
+        config2.contextSupport = true;
       }
       initialize(capabilities, documentSelector) {
         const options = this.getRegistrationOptions(documentSelector, capabilities.signatureHelpProvider);
@@ -15170,14 +15171,14 @@ var require_client = __commonJS({
     var inlineValue_1 = require_inlineValue();
     var inlayHint_1 = require_inlayHint();
     var inlineCompletion_1 = require_inlineCompletion();
-    var RevealOutputChannelOn;
-    (function(RevealOutputChannelOn2) {
-      RevealOutputChannelOn2[RevealOutputChannelOn2["Debug"] = 0] = "Debug";
-      RevealOutputChannelOn2[RevealOutputChannelOn2["Info"] = 1] = "Info";
-      RevealOutputChannelOn2[RevealOutputChannelOn2["Warn"] = 2] = "Warn";
-      RevealOutputChannelOn2[RevealOutputChannelOn2["Error"] = 3] = "Error";
-      RevealOutputChannelOn2[RevealOutputChannelOn2["Never"] = 4] = "Never";
-    })(RevealOutputChannelOn || (exports2.RevealOutputChannelOn = RevealOutputChannelOn = {}));
+    var RevealOutputChannelOn2;
+    (function(RevealOutputChannelOn3) {
+      RevealOutputChannelOn3[RevealOutputChannelOn3["Debug"] = 0] = "Debug";
+      RevealOutputChannelOn3[RevealOutputChannelOn3["Info"] = 1] = "Info";
+      RevealOutputChannelOn3[RevealOutputChannelOn3["Warn"] = 2] = "Warn";
+      RevealOutputChannelOn3[RevealOutputChannelOn3["Error"] = 3] = "Error";
+      RevealOutputChannelOn3[RevealOutputChannelOn3["Never"] = 4] = "Never";
+    })(RevealOutputChannelOn2 || (exports2.RevealOutputChannelOn = RevealOutputChannelOn2 = {}));
     var ErrorAction;
     (function(ErrorAction2) {
       ErrorAction2[ErrorAction2["Continue"] = 1] = "Continue";
@@ -15277,7 +15278,7 @@ var require_client = __commonJS({
           synchronize: clientOptions.synchronize ?? {},
           diagnosticCollectionName: clientOptions.diagnosticCollectionName,
           outputChannelName: clientOptions.outputChannelName ?? this._name,
-          revealOutputChannelOn: clientOptions.revealOutputChannelOn ?? RevealOutputChannelOn.Error,
+          revealOutputChannelOn: clientOptions.revealOutputChannelOn ?? RevealOutputChannelOn2.Error,
           stdioEncoding: clientOptions.stdioEncoding ?? "utf8",
           initializationOptions: clientOptions.initializationOptions,
           initializationFailedHandler: clientOptions.initializationFailedHandler,
@@ -15619,16 +15620,16 @@ var require_client = __commonJS({
         return data.toString();
       }
       debug(message, data, showNotification = true) {
-        this.logOutputMessage(vscode_languageserver_protocol_1.MessageType.Debug, RevealOutputChannelOn.Debug, "Debug", message, data, showNotification);
+        this.logOutputMessage(vscode_languageserver_protocol_1.MessageType.Debug, RevealOutputChannelOn2.Debug, "Debug", message, data, showNotification);
       }
       info(message, data, showNotification = true) {
-        this.logOutputMessage(vscode_languageserver_protocol_1.MessageType.Info, RevealOutputChannelOn.Info, "Info", message, data, showNotification);
+        this.logOutputMessage(vscode_languageserver_protocol_1.MessageType.Info, RevealOutputChannelOn2.Info, "Info", message, data, showNotification);
       }
       warn(message, data, showNotification = true) {
-        this.logOutputMessage(vscode_languageserver_protocol_1.MessageType.Warning, RevealOutputChannelOn.Warn, "Warn", message, data, showNotification);
+        this.logOutputMessage(vscode_languageserver_protocol_1.MessageType.Warning, RevealOutputChannelOn2.Warn, "Warn", message, data, showNotification);
       }
       error(message, data, showNotification = true) {
-        this.logOutputMessage(vscode_languageserver_protocol_1.MessageType.Error, RevealOutputChannelOn.Error, "Error", message, data, showNotification);
+        this.logOutputMessage(vscode_languageserver_protocol_1.MessageType.Error, RevealOutputChannelOn2.Error, "Error", message, data, showNotification);
       }
       logOutputMessage(type, reveal, name, message, data, showNotification) {
         this.outputChannel.appendLine(`[${name.padEnd(5)} - ${(/* @__PURE__ */ new Date()).toLocaleTimeString()}] ${message}`);
@@ -15686,7 +15687,7 @@ var require_client = __commonJS({
         if (this._onStart !== void 0) {
           return this._onStart;
         }
-        const [promise, resolve, reject] = this.createOnStartPromise();
+        const [promise, resolve2, reject] = this.createOnStartPromise();
         this._onStart = promise;
         if (this._diagnostics === void 0) {
           this._diagnostics = this._clientOptions.diagnosticCollectionName ? vscode_1.languages.createDiagnosticCollection(this._clientOptions.diagnosticCollectionName) : vscode_1.languages.createDiagnosticCollection();
@@ -15796,7 +15797,7 @@ var require_client = __commonJS({
           });
           connection.listen();
           await this.initialize(connection);
-          resolve();
+          resolve2();
         } catch (error) {
           this.$state = ClientState.StartFailed;
           this.error(`${this._name} client: couldn't create connection to server.`, error, "force");
@@ -15805,13 +15806,13 @@ var require_client = __commonJS({
         return this._onStart;
       }
       createOnStartPromise() {
-        let resolve;
+        let resolve2;
         let reject;
         const promise = new Promise((_resolve, _reject) => {
-          resolve = _resolve;
+          resolve2 = _resolve;
           reject = _reject;
         });
-        return [promise, resolve, reject];
+        return [promise, resolve2, reject];
       }
       async initialize(connection) {
         this.refreshTrace(connection, false);
@@ -16194,16 +16195,16 @@ ${error.message}`, void 0, handlerResult.handled === true ? false : "force");
         }));
       }
       refreshTrace(connection, sendNotification = false) {
-        const config = vscode_1.workspace.getConfiguration(this._id);
+        const config2 = vscode_1.workspace.getConfiguration(this._id);
         let trace = vscode_languageserver_protocol_1.Trace.Off;
         let traceFormat = vscode_languageserver_protocol_1.TraceFormat.Text;
-        if (config) {
-          const traceConfig = config.get("trace.server", "off");
+        if (config2) {
+          const traceConfig = config2.get("trace.server", "off");
           if (typeof traceConfig === "string") {
             trace = vscode_languageserver_protocol_1.Trace.fromString(traceConfig);
           } else {
-            trace = vscode_languageserver_protocol_1.Trace.fromString(config.get("trace.server.verbosity", "off"));
-            traceFormat = vscode_languageserver_protocol_1.TraceFormat.fromString(config.get("trace.server.format", "text"));
+            trace = vscode_languageserver_protocol_1.Trace.fromString(config2.get("trace.server.verbosity", "off"));
+            traceFormat = vscode_languageserver_protocol_1.TraceFormat.fromString(config2.get("trace.server.format", "text"));
           }
         }
         this._trace = trace;
@@ -16506,9 +16507,9 @@ ${error.message}`, void 0, handlerResult.handled === true ? false : "force");
         (0, vscode_languageserver_protocol_1.RAL)().console.log(message);
       }
     };
-    function createConnection(input, output, errorHandler, closeHandler, options) {
+    function createConnection(input, output2, errorHandler, closeHandler, options) {
       const logger = new ConsoleLogger();
-      const connection = (0, vscode_languageserver_protocol_1.createProtocolConnection)(input, output, logger, options);
+      const connection = (0, vscode_languageserver_protocol_1.createProtocolConnection)(input, output2, logger, options);
       connection.onError((data) => {
         errorHandler(data[0], data[1], data[2]);
       });
@@ -18161,7 +18162,7 @@ var require_main4 = __commonJS({
       async restart() {
         await this.stop();
         if (this.isInDebugMode) {
-          await new Promise((resolve) => setTimeout(resolve, 1e3));
+          await new Promise((resolve2) => setTimeout(resolve2, 1e3));
           await this.start();
         } else {
           await this.start();
@@ -18344,7 +18345,7 @@ var require_main4 = __commonJS({
               }
             } else {
               let pipeName = void 0;
-              return new Promise((resolve, reject) => {
+              return new Promise((resolve2, reject) => {
                 const args = (node.args && node.args.slice()) ?? [];
                 if (transport === TransportKind.ipc) {
                   args.push("--node-ipc");
@@ -18369,9 +18370,9 @@ var require_main4 = __commonJS({
                   sp.stderr.on("data", (data) => this.outputChannel.append(Is.string(data) ? data : data.toString(encoding)));
                   if (transport === TransportKind.ipc) {
                     sp.stdout.on("data", (data) => this.outputChannel.append(Is.string(data) ? data : data.toString(encoding)));
-                    resolve({ reader: new node_1.IPCMessageReader(this._serverProcess), writer: new node_1.IPCMessageWriter(this._serverProcess) });
+                    resolve2({ reader: new node_1.IPCMessageReader(this._serverProcess), writer: new node_1.IPCMessageWriter(this._serverProcess) });
                   } else {
-                    resolve({ reader: new node_1.StreamMessageReader(sp.stdout), writer: new node_1.StreamMessageWriter(sp.stdin) });
+                    resolve2({ reader: new node_1.StreamMessageReader(sp.stdout), writer: new node_1.StreamMessageWriter(sp.stdin) });
                   }
                 } else if (transport === TransportKind.pipe) {
                   (0, node_1.createClientPipeTransport)(pipeName).then((transport2) => {
@@ -18381,7 +18382,7 @@ var require_main4 = __commonJS({
                     sp.stderr.on("data", (data) => this.outputChannel.append(Is.string(data) ? data : data.toString(encoding)));
                     sp.stdout.on("data", (data) => this.outputChannel.append(Is.string(data) ? data : data.toString(encoding)));
                     transport2.onConnected().then((protocol) => {
-                      resolve({ reader: protocol[0], writer: protocol[1] });
+                      resolve2({ reader: protocol[0], writer: protocol[1] });
                     }, reject);
                   }, reject);
                 } else if (Transport.isSocket(transport)) {
@@ -18392,7 +18393,7 @@ var require_main4 = __commonJS({
                     sp.stderr.on("data", (data) => this.outputChannel.append(Is.string(data) ? data : data.toString(encoding)));
                     sp.stdout.on("data", (data) => this.outputChannel.append(Is.string(data) ? data : data.toString(encoding)));
                     transport2.onConnected().then((protocol) => {
-                      resolve({ reader: protocol[0], writer: protocol[1] });
+                      resolve2({ reader: protocol[0], writer: protocol[1] });
                     }, reject);
                   }, reject);
                 }
@@ -18568,83 +18569,146 @@ var require_node3 = __commonJS({
 var fs = require("fs");
 var path = require("path");
 var vscode = require("vscode");
-var { LanguageClient } = require_node3();
+var { LanguageClient, RevealOutputChannelOn } = require_node3();
+var exe = process.platform === "win32" ? ".exe" : "";
 var client;
-var warned = false;
-function configuration() {
-  const cfg = vscode.workspace.getConfiguration("gone");
-  const folder = vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0];
-  const root = folder ? folder.uri.fsPath : void 0;
-  let overlay = cfg.get("overlayPath") || "";
-  if (!overlay && root) {
-    overlay = path.join(root, ".gone", "overlay.json");
-  }
-  return {
-    server: cfg.get("serverPath") || "gonepls",
-    goroot: cfg.get("goroot") || process.env.GOROOT || "",
-    overlay,
-    root,
-    folder
-  };
+var output;
+function config() {
+  return vscode.workspace.getConfiguration("gone");
 }
-function start() {
-  const s = configuration();
+function firstFolder() {
+  const folders = vscode.workspace.workspaceFolders;
+  return folders && folders.length > 0 ? folders[0].uri.fsPath : void 0;
+}
+function expand(value) {
+  if (!value) {
+    return value;
+  }
+  const ws = firstFolder() || "";
+  value = value.replace(/\$\{workspaceFolder\}/g, ws);
+  value = value.replace(/\$\{env:([^}]+)\}/g, (_, name) => process.env[name] || "");
+  if (value === "~" || value.startsWith("~/") || value.startsWith("~\\")) {
+    value = path.join(require("os").homedir(), value.slice(1));
+  }
+  if (!path.isAbsolute(value) && ws) {
+    value = path.join(ws, value);
+  }
+  return value;
+}
+function isFile(p) {
+  try {
+    return fs.statSync(p).isFile();
+  } catch {
+    return false;
+  }
+}
+function onPath(name) {
+  for (const dir of (process.env.PATH || "").split(path.delimiter)) {
+    if (dir && isFile(path.join(dir, name))) {
+      return path.join(dir, name);
+    }
+  }
+  return void 0;
+}
+function resolve() {
+  const cfg = config();
+  const goroot = expand(cfg.get("goroot")) || process.env.GOROOT || void 0;
+  let server = expand(cfg.get("serverPath"));
+  if (!server && goroot && isFile(path.join(goroot, "bin", "gonepls" + exe))) {
+    server = path.join(goroot, "bin", "gonepls" + exe);
+  }
+  if (!server) {
+    server = onPath("gonepls" + exe);
+  }
+  let overlay = expand(cfg.get("overlayPath"));
+  if (!overlay && firstFolder()) {
+    overlay = path.join(firstFolder(), ".gone", "overlay.json");
+  }
+  return { goroot, server, overlay };
+}
+async function start(context) {
+  const { goroot, server, overlay } = resolve();
+  if (!server || !isFile(server)) {
+    const msg = server ? `Gone: gonepls not found at ${server}.` : 'Gone: gonepls not found: set "gone.serverPath" or "gone.goroot", or put gonepls on PATH.';
+    output.appendLine(msg);
+    vscode.window.showErrorMessage(msg, "Open Settings").then((pick) => {
+      if (pick) {
+        vscode.commands.executeCommand("workbench.action.openSettings", "gone.");
+      }
+    });
+    return;
+  }
   const env = Object.assign({}, process.env);
-  if (s.goroot) {
-    env.GOROOT = s.goroot;
-    env.PATH = path.join(s.goroot, "bin") + path.delimiter + (env.PATH || "");
+  if (goroot) {
+    env.GOROOT = goroot;
+    env.PATH = path.join(goroot, "bin") + path.delimiter + (env.PATH || "");
   }
-  if (s.overlay) {
-    env.GONE_OVERLAY = s.overlay;
-  }
-  const output = vscode.window.createOutputChannel("Gone Language Server");
-  output.appendLine(`gonepls: ${s.server}`);
-  if (s.overlay) output.appendLine(`overlay: ${s.overlay}`);
-  const serverOptions = {
-    run: { command: s.server, args: [], options: { env, cwd: s.root } },
-    debug: { command: s.server, args: ["-debug"], options: { env, cwd: s.root } }
-  };
-  const clientOptions = {
-    documentSelector: [{ scheme: "file", language: "gone" }],
-    workspaceFolder: s.folder,
-    outputChannel: output
-  };
-  client = new LanguageClient("gone", "Gone Language Server", serverOptions, clientOptions);
-  client.start().catch((err) => {
-    vscode.window.showErrorMessage(`Gone: \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C ${s.server}: ${err}`);
-  });
-  if (s.overlay && !warned) {
-    warned = true;
-    if (!fs.existsSync(s.overlay)) {
-      vscode.window.showWarningMessage(
-        `Gone: \u043D\u0435\u0442 ${s.overlay} \u2014 \u0432\u044B\u043F\u043E\u043B\u043D\u0438 "gone overlay ./src" \u0438 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u0442\u0438 \u0441\u0435\u0440\u0432\u0435\u0440.`
-      );
+  if (overlay) {
+    env.GONE_OVERLAY = overlay;
+    if (!isFile(overlay)) {
+      output.appendLine(`overlay manifest ${overlay} does not exist yet: run "gone overlay ./..." in the module`);
     }
   }
-}
-async function restart() {
-  if (client) {
-    const old = client;
+  const flags = config().get("serverArgs") || [];
+  output.appendLine(`starting ${server} ${flags.join(" ")}`);
+  output.appendLine(`  GOROOT=${env.GOROOT || ""}`);
+  output.appendLine(`  GONE_OVERLAY=${env.GONE_OVERLAY || ""}`);
+  const root = firstFolder();
+  const run = { command: server, args: flags, options: { env, cwd: root } };
+  client = new LanguageClient(
+    "gone",
+    "Gone (gonepls)",
+    { run, debug: run },
+    {
+      documentSelector: [{ scheme: "file", language: "gone" }],
+      workspaceFolder: vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0],
+      outputChannel: output,
+      revealOutputChannelOn: RevealOutputChannelOn.Never,
+      initializationOptions: config().get("serverSettings") || {},
+      synchronize: {
+        // A rebuild rewrites the manifest; gonepls re-reads it itself,
+        // but source changes on disk must still reach the server.
+        fileEvents: vscode.workspace.createFileSystemWatcher("**/*.{go,gone,mod,sum,work}")
+      }
+    }
+  );
+  try {
+    await client.start();
+  } catch (err) {
+    output.appendLine(`gonepls failed to start: ${err && err.message ? err.message : err}`);
+    vscode.window.showErrorMessage(`Gone: gonepls failed to start (see the "Gone" output).`);
     client = void 0;
-    await old.stop();
   }
-  start();
 }
-function activate(context) {
-  start();
-  context.subscriptions.push(vscode.commands.registerCommand("gone.restartServer", restart));
-  context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(async (e) => {
-    if (e.affectsConfiguration("gone")) {
-      await restart();
+async function stop() {
+  if (client) {
+    const c = client;
+    client = void 0;
+    try {
+      await c.stop();
+    } catch (err) {
+      output.appendLine(`stopping gonepls: ${err && err.message ? err.message : err}`);
     }
-  }));
+  }
+}
+async function activate(context) {
+  output = vscode.window.createOutputChannel("Gone");
+  context.subscriptions.push(output);
+  context.subscriptions.push(
+    vscode.commands.registerCommand("gone.restartServer", async () => {
+      await stop();
+      await start(context);
+    }),
+    vscode.workspace.onDidChangeConfiguration(async (e) => {
+      if (e.affectsConfiguration("gone")) {
+        await stop();
+        await start(context);
+      }
+    })
+  );
+  await start(context);
 }
 function deactivate() {
-  if (!client) {
-    return void 0;
-  }
-  const old = client;
-  client = void 0;
-  return old.stop();
+  return stop();
 }
 module.exports = { activate, deactivate };

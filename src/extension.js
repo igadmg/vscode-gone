@@ -1,106 +1,182 @@
-// Gone language client.
+// Gone language client: starts gonepls for the `gone` language.
 //
-// The language server is gonepls: a gopls build that answers a .gone file
-// with the Go text the GONE compiler materialized, so diagnostics, completion
-// and navigation land in the .gone source through //line directives. The
-// materialized files are found through the overlay manifest the gone driver
-// writes (<workspace>/.gone/overlay.json), passed as GONE_OVERLAY.
+// gonepls is gopls built for the GONE toolchain (tools/gopls/gonepls). It
+// serves a .gone file as the Go text the toolchain materialized for it; the
+// mapping comes from the overlay manifest that `gone overlay` / `gone build`
+// writes to <module>/.gone/overlay.json and that gonepls reads from
+// $GONE_OVERLAY. See gone/doc/15.editor.md in the GONE repository.
+'use strict';
+
 const fs = require('fs');
 const path = require('path');
 const vscode = require('vscode');
-const { LanguageClient } = require('vscode-languageclient/node');
+const { LanguageClient, RevealOutputChannelOn } = require('vscode-languageclient/node');
 
+const exe = process.platform === 'win32' ? '.exe' : '';
+
+/** @type {LanguageClient | undefined} */
 let client;
-let warned = false;
+/** @type {vscode.OutputChannel} */
+let output;
 
-function configuration() {
-	const cfg = vscode.workspace.getConfiguration('gone');
-	const folder = vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0];
-	const root = folder ? folder.uri.fsPath : undefined;
-
-	let overlay = cfg.get('overlayPath') || '';
-	if (!overlay && root) {
-		overlay = path.join(root, '.gone', 'overlay.json');
-	}
-
-	return {
-		server: cfg.get('serverPath') || 'gonepls',
-		goroot: cfg.get('goroot') || process.env.GOROOT || '',
-		overlay,
-		root,
-		folder,
-	};
+function config() {
+	return vscode.workspace.getConfiguration('gone');
 }
 
-function start() {
-	const s = configuration();
+function firstFolder() {
+	const folders = vscode.workspace.workspaceFolders;
+	return folders && folders.length > 0 ? folders[0].uri.fsPath : undefined;
+}
+
+// expand resolves ${workspaceFolder}, ${env:NAME} and a leading ~.
+function expand(value) {
+	if (!value) {
+		return value;
+	}
+	const ws = firstFolder() || '';
+	value = value.replace(/\$\{workspaceFolder\}/g, ws);
+	value = value.replace(/\$\{env:([^}]+)\}/g, (_, name) => process.env[name] || '');
+	if (value === '~' || value.startsWith('~/') || value.startsWith('~\\')) {
+		value = path.join(require('os').homedir(), value.slice(1));
+	}
+	if (!path.isAbsolute(value) && ws) {
+		value = path.join(ws, value);
+	}
+	return value;
+}
+
+function isFile(p) {
+	try {
+		return fs.statSync(p).isFile();
+	} catch {
+		return false;
+	}
+}
+
+function onPath(name) {
+	for (const dir of (process.env.PATH || '').split(path.delimiter)) {
+		if (dir && isFile(path.join(dir, name))) {
+			return path.join(dir, name);
+		}
+	}
+	return undefined;
+}
+
+// resolve finds GOROOT, the server binary and the overlay manifest.
+function resolve() {
+	const cfg = config();
+	const goroot = expand(cfg.get('goroot')) || process.env.GOROOT || undefined;
+
+	let server = expand(cfg.get('serverPath'));
+	if (!server && goroot && isFile(path.join(goroot, 'bin', 'gonepls' + exe))) {
+		server = path.join(goroot, 'bin', 'gonepls' + exe);
+	}
+	if (!server) {
+		server = onPath('gonepls' + exe);
+	}
+
+	let overlay = expand(cfg.get('overlayPath'));
+	if (!overlay && firstFolder()) {
+		overlay = path.join(firstFolder(), '.gone', 'overlay.json');
+	}
+	return { goroot, server, overlay };
+}
+
+async function start(context) {
+	const { goroot, server, overlay } = resolve();
+	if (!server || !isFile(server)) {
+		const msg = server
+			? `Gone: gonepls not found at ${server}.`
+			: 'Gone: gonepls not found: set "gone.serverPath" or "gone.goroot", or put gonepls on PATH.';
+		output.appendLine(msg);
+		vscode.window.showErrorMessage(msg, 'Open Settings').then((pick) => {
+			if (pick) {
+				vscode.commands.executeCommand('workbench.action.openSettings', 'gone.');
+			}
+		});
+		return;
+	}
 
 	const env = Object.assign({}, process.env);
-	if (s.goroot) {
-		env.GOROOT = s.goroot;
-		env.PATH = path.join(s.goroot, 'bin') + path.delimiter + (env.PATH || '');
+	if (goroot) {
+		env.GOROOT = goroot;
+		// go list must be the GONE toolchain's go, not a stock one on PATH.
+		env.PATH = path.join(goroot, 'bin') + path.delimiter + (env.PATH || '');
 	}
-	if (s.overlay) {
-		env.GONE_OVERLAY = s.overlay;
-	}
-
-	const output = vscode.window.createOutputChannel('Gone Language Server');
-	output.appendLine(`gonepls: ${s.server}`);
-	if (s.overlay) output.appendLine(`overlay: ${s.overlay}`);
-
-	const serverOptions = {
-		run: { command: s.server, args: [], options: { env, cwd: s.root } },
-		debug: { command: s.server, args: ['-debug'], options: { env, cwd: s.root } },
-	};
-	const clientOptions = {
-		documentSelector: [{ scheme: 'file', language: 'gone' }],
-		workspaceFolder: s.folder,
-		outputChannel: output,
-	};
-
-	client = new LanguageClient('gone', 'Gone Language Server', serverOptions, clientOptions);
-	client.start().catch((err) => {
-		vscode.window.showErrorMessage(`Gone: не удалось запустить ${s.server}: ${err}`);
-	});
-
-	// The manifest is written by `gone build`/`gone overlay`; gonepls reads it
-	// once per process, so a stale manifest needs "Gone: Restart Server".
-	if (s.overlay && !warned) {
-		warned = true;
-		if (!fs.existsSync(s.overlay)) {
-			vscode.window.showWarningMessage(
-				`Gone: нет ${s.overlay} — выполни "gone overlay ./src" и перезапусти сервер.`);
+	if (overlay) {
+		env.GONE_OVERLAY = overlay;
+		if (!isFile(overlay)) {
+			output.appendLine(`overlay manifest ${overlay} does not exist yet: run "gone overlay ./..." in the module`);
 		}
 	}
-}
 
-async function restart() {
-	if (client) {
-		const old = client;
+	const flags = config().get('serverArgs') || [];
+	output.appendLine(`starting ${server} ${flags.join(' ')}`);
+	output.appendLine(`  GOROOT=${env.GOROOT || ''}`);
+	output.appendLine(`  GONE_OVERLAY=${env.GONE_OVERLAY || ''}`);
+
+	const root = firstFolder();
+	const run = { command: server, args: flags, options: { env, cwd: root } };
+	client = new LanguageClient(
+		'gone',
+		'Gone (gonepls)',
+		{ run, debug: run },
+		{
+			documentSelector: [{ scheme: 'file', language: 'gone' }],
+			workspaceFolder: vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0],
+			outputChannel: output,
+			revealOutputChannelOn: RevealOutputChannelOn.Never,
+			initializationOptions: config().get('serverSettings') || {},
+			synchronize: {
+				// A rebuild rewrites the manifest; gonepls re-reads it itself,
+				// but source changes on disk must still reach the server.
+				fileEvents: vscode.workspace.createFileSystemWatcher('**/*.{go,gone,mod,sum,work}'),
+			},
+		},
+	);
+	try {
+		await client.start();
+	} catch (err) {
+		output.appendLine(`gonepls failed to start: ${err && err.message ? err.message : err}`);
+		vscode.window.showErrorMessage(`Gone: gonepls failed to start (see the "Gone" output).`);
 		client = undefined;
-		await old.stop();
 	}
-	start();
 }
 
-function activate(context) {
-	start();
-
-	context.subscriptions.push(vscode.commands.registerCommand('gone.restartServer', restart));
-	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(async (e) => {
-		if (e.affectsConfiguration('gone')) {
-			await restart();
+async function stop() {
+	if (client) {
+		const c = client;
+		client = undefined;
+		try {
+			await c.stop();
+		} catch (err) {
+			output.appendLine(`stopping gonepls: ${err && err.message ? err.message : err}`);
 		}
-	}));
+	}
+}
+
+async function activate(context) {
+	output = vscode.window.createOutputChannel('Gone');
+	context.subscriptions.push(output);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand('gone.restartServer', async () => {
+			await stop();
+			await start(context);
+		}),
+		vscode.workspace.onDidChangeConfiguration(async (e) => {
+			if (e.affectsConfiguration('gone')) {
+				await stop();
+				await start(context);
+			}
+		}),
+	);
+
+	await start(context);
 }
 
 function deactivate() {
-	if (!client) {
-		return undefined;
-	}
-	const old = client;
-	client = undefined;
-	return old.stop();
+	return stop();
 }
 
 module.exports = { activate, deactivate };

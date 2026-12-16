@@ -2,15 +2,22 @@
 // Development Host to check highlighting. Not part of any build.
 package sample
 
-import "time"
+import (
+	"ecs"
+	"time"
+
+	"sample/enemy"
+)
 
 // Color packs three fields into one word, most significant bits first.
 type Color bits {
 	Red   uint8 : 3
 	Green uint8 : 3
-	Blue  uint8 : 2
+	Blue  uint8 : 0b10
 	_     uint64 // the rest of the word
 }
+
+type Flags bits { Dirty bool : 1; Hidden bool : 1; _ uint8 }
 
 // Position is an ordinary component.
 type Position struct {
@@ -33,12 +40,28 @@ type PlayerQuery query {
 	Sprite *Sprite
 }
 
+// Declarations may be grouped like any other types.
+type (
+	Bullet entity {
+		Pos *Position
+	}
+
+	Cell bits {
+		Row uint8 : 4
+		Col uint8 : 4
+	}
+)
+
 type GameWorld world {
 	Player
+	Bullet
+	Soldier enemy.Enemy
 }
 
+type Vec struct{ X, Y float32 }
+
 //gone:operator +
-func (p *Player) OpAdd(other *Player) { /* generated */ }
+func (v Vec) Add(o Vec) Vec { return Vec{v.X + o.X, v.Y + o.Y} }
 
 func Update(w *GameWorld) {
 	for e := range w.Player.Enum() {
