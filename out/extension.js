@@ -8966,11 +8966,11 @@ var require_features = __commonJS({
         }
         return false;
       }
-      constructor(client2, event, type, middleware, createParams, textDocument, selectorFilter) {
+      constructor(client2, event, type, middleware2, createParams, textDocument, selectorFilter) {
         super(client2);
         this._event = event;
         this._type = type;
-        this._middleware = middleware;
+        this._middleware = middleware2;
         this._createParams = createParams;
         this._textDocument = textDocument;
         this._selectorFilter = selectorFilter;
@@ -9003,8 +9003,8 @@ var require_features = __commonJS({
           this.notificationSent(this.getTextDocument(data2), this._type, params);
         };
         if (this.matches(data)) {
-          const middleware = this._middleware();
-          return middleware ? middleware(data, (data2) => doSend(data2)) : doSend(data);
+          const middleware2 = this._middleware();
+          return middleware2 ? middleware2(data, (data2) => doSend(data2)) : doSend(data);
         }
       }
       matches(data) {
@@ -10663,8 +10663,8 @@ var require_diagnostic = __commonJS({
                 return this.client.handleFailedRequest(vscode_languageserver_protocol_1.DocumentDiagnosticRequest.type, token2, error, { kind: vsdiag.DocumentDiagnosticReportKind.full, items: [] });
               });
             };
-            const middleware = this.client.middleware;
-            return middleware.provideDiagnostics ? middleware.provideDiagnostics(document, previousResultId, token, provideDiagnostics) : provideDiagnostics(document, previousResultId, token);
+            const middleware2 = this.client.middleware;
+            return middleware2.provideDiagnostics ? middleware2.provideDiagnostics(document, previousResultId, token, provideDiagnostics) : provideDiagnostics(document, previousResultId, token);
           }
         };
         if (this.options.workspaceDiagnostics) {
@@ -10739,8 +10739,8 @@ var require_diagnostic = __commonJS({
                 return this.client.handleFailedRequest(vscode_languageserver_protocol_1.DocumentDiagnosticRequest.type, token2, error, { items: [] });
               });
             };
-            const middleware = this.client.middleware;
-            return middleware.provideWorkspaceDiagnostics ? middleware.provideWorkspaceDiagnostics(resultIds, token, resultReporter, provideDiagnostics) : provideDiagnostics(resultIds, token, resultReporter);
+            const middleware2 = this.client.middleware;
+            return middleware2.provideWorkspaceDiagnostics ? middleware2.provideWorkspaceDiagnostics(resultIds, token, resultReporter, provideDiagnostics) : provideDiagnostics(resultIds, token, resultReporter);
           };
         }
         return result;
@@ -11529,9 +11529,9 @@ var require_notebook = __commonJS({
             throw error;
           }
         };
-        const middleware = this.client.middleware?.notebooks;
+        const middleware2 = this.client.middleware?.notebooks;
         this.notebookSyncInfo.set(notebookDocument.uri.toString(), SyncInfo.create(cells));
-        return middleware?.didOpen !== void 0 ? middleware.didOpen(notebookDocument, cells, send) : send(notebookDocument, cells);
+        return middleware2?.didOpen !== void 0 ? middleware2.didOpen(notebookDocument, cells, send) : send(notebookDocument, cells);
       }
       async sendDidChangeNotebookDocument(event) {
         return this.doSendChange(event, void 0);
@@ -11548,11 +11548,11 @@ var require_notebook = __commonJS({
             throw error;
           }
         };
-        const middleware = this.client.middleware?.notebooks;
+        const middleware2 = this.client.middleware?.notebooks;
         if (event.cells?.structure !== void 0) {
           this.notebookSyncInfo.set(event.notebook.uri.toString(), SyncInfo.create(cells ?? []));
         }
-        return middleware?.didChange !== void 0 ? middleware?.didChange(event, send) : send(event);
+        return middleware2?.didChange !== void 0 ? middleware2?.didChange(event, send) : send(event);
       }
       async sendDidSaveNotebookDocument(notebookDocument) {
         return this.doSendSave(notebookDocument);
@@ -11568,8 +11568,8 @@ var require_notebook = __commonJS({
             throw error;
           }
         };
-        const middleware = this.client.middleware?.notebooks;
-        return middleware?.didSave !== void 0 ? middleware.didSave(notebookDocument, send) : send(notebookDocument);
+        const middleware2 = this.client.middleware?.notebooks;
+        return middleware2?.didSave !== void 0 ? middleware2.didSave(notebookDocument, send) : send(notebookDocument);
       }
       async sendDidCloseNotebookDocument(notebookDocument) {
         return this.doSendClose(notebookDocument, this.getMatchingCells(notebookDocument) ?? []);
@@ -11586,9 +11586,9 @@ var require_notebook = __commonJS({
             throw error;
           }
         };
-        const middleware = this.client.middleware?.notebooks;
+        const middleware2 = this.client.middleware?.notebooks;
         this.notebookSyncInfo.delete(notebookDocument.uri.toString());
-        return middleware?.didClose !== void 0 ? middleware.didClose(notebookDocument, cells, send) : send(notebookDocument, cells);
+        return middleware2?.didClose !== void 0 ? middleware2.didClose(notebookDocument, cells, send) : send(notebookDocument, cells);
       }
       asNotebookDocumentChangeEvent(notebook, event, syncInfo, matchingCells) {
         if (event !== void 0 && event.notebook !== notebook) {
@@ -11843,8 +11843,8 @@ var require_configuration = __commonJS({
             }
             return result;
           };
-          let middleware = client2.middleware.workspace;
-          return middleware && middleware.configuration ? middleware.configuration(params, token, configuration) : configuration(params, token);
+          let middleware2 = client2.middleware.workspace;
+          return middleware2 && middleware2.configuration ? middleware2.configuration(params, token, configuration) : configuration(params, token);
         });
       }
       getConfiguration(resource, section) {
@@ -11967,8 +11967,8 @@ var require_configuration = __commonJS({
             return this._client.sendNotification(vscode_languageserver_protocol_1.DidChangeConfigurationNotification.type, { settings: this.extractSettingsInformation(sections2) });
           }
         };
-        let middleware = this._client.middleware.workspace?.didChangeConfiguration;
-        (middleware ? middleware(sections, didChangeConfiguration) : didChangeConfiguration(sections)).catch((error) => {
+        let middleware2 = this._client.middleware.workspace?.didChangeConfiguration;
+        (middleware2 ? middleware2(sections, didChangeConfiguration) : didChangeConfiguration(sections)).catch((error) => {
           this._client.error(`Sending notification ${vscode_languageserver_protocol_1.DidChangeConfigurationNotification.type.method} failed`, error);
         });
       }
@@ -12050,11 +12050,11 @@ var require_textSynchronization = __commonJS({
             return;
           }
           if (vscode_1.languages.match(documentSelector, textDocument) > 0 && !this._client.hasDedicatedTextSynchronizationFeature(textDocument)) {
-            const middleware = this._client.middleware;
+            const middleware2 = this._client.middleware;
             const didOpen = (textDocument2) => {
               return this._client.sendNotification(this._type, this._createParams(textDocument2));
             };
-            (middleware.didOpen ? middleware.didOpen(textDocument, didOpen) : didOpen(textDocument)).catch((error) => {
+            (middleware2.didOpen ? middleware2.didOpen(textDocument, didOpen) : didOpen(textDocument)).catch((error) => {
               this._client.error(`Sending document notification ${this._type.method} failed`, error);
             });
             this._syncedDocuments.set(uri, textDocument);
@@ -12105,12 +12105,12 @@ var require_textSynchronization = __commonJS({
         const selectors = this._selectors.values();
         this._syncedDocuments.forEach((textDocument) => {
           if (vscode_1.languages.match(selector, textDocument) > 0 && !this._selectorFilter(selectors, textDocument) && !this._client.hasDedicatedTextSynchronizationFeature(textDocument)) {
-            let middleware = this._client.middleware;
+            let middleware2 = this._client.middleware;
             let didClose = (textDocument2) => {
               return this._client.sendNotification(this._type, this._createParams(textDocument2));
             };
             this._syncedDocuments.delete(textDocument.uri.toString());
-            (middleware.didClose ? middleware.didClose(textDocument, didClose) : didClose(textDocument)).catch((error) => {
+            (middleware2.didClose ? middleware2.didClose(textDocument, didClose) : didClose(textDocument)).catch((error) => {
               this._client.error(`Sending document notification ${this._type.method} failed`, error);
             });
           }
@@ -12178,21 +12178,21 @@ var require_textSynchronization = __commonJS({
         const promises = [];
         for (const changeData of this._changeData.values()) {
           if (vscode_1.languages.match(changeData.documentSelector, event.document) > 0 && !this._client.hasDedicatedTextSynchronizationFeature(event.document)) {
-            const middleware = this._client.middleware;
+            const middleware2 = this._client.middleware;
             if (changeData.syncKind === vscode_languageserver_protocol_1.TextDocumentSyncKind.Incremental) {
               const didChange = async (event2) => {
                 const params = this._client.code2ProtocolConverter.asChangeTextDocumentParams(event2, uri, version);
                 await this._client.sendNotification(vscode_languageserver_protocol_1.DidChangeTextDocumentNotification.type, params);
                 this.notificationSent(event2.document, vscode_languageserver_protocol_1.DidChangeTextDocumentNotification.type, params);
               };
-              promises.push(middleware.didChange ? middleware.didChange(event, (event2) => didChange(event2)) : didChange(event));
+              promises.push(middleware2.didChange ? middleware2.didChange(event, (event2) => didChange(event2)) : didChange(event));
             } else if (changeData.syncKind === vscode_languageserver_protocol_1.TextDocumentSyncKind.Full) {
               const didChange = async (event2) => {
                 const eventUri = event2.document.uri.toString();
                 this._pendingTextDocumentChanges.set(eventUri, event2.document);
                 this._onPendingChangeAdded.fire();
               };
-              promises.push(middleware.didChange ? middleware.didChange(event, (event2) => didChange(event2)) : didChange(event));
+              promises.push(middleware2.didChange ? middleware2.didChange(event, (event2) => didChange(event2)) : didChange(event));
             }
           }
         }
@@ -12339,14 +12339,14 @@ var require_textSynchronization = __commonJS({
       }
       callback(event) {
         if (features_1.TextDocumentEventFeature.textDocumentFilter(this._selectors.values(), event.document) && !this._client.hasDedicatedTextSynchronizationFeature(event.document)) {
-          let middleware = this._client.middleware;
+          let middleware2 = this._client.middleware;
           let willSaveWaitUntil = (event2) => {
             return this._client.sendRequest(vscode_languageserver_protocol_1.WillSaveTextDocumentWaitUntilRequest.type, this._client.code2ProtocolConverter.asWillSaveTextDocumentParams(event2)).then(async (edits) => {
               let vEdits = await this._client.protocol2CodeConverter.asTextEdits(edits);
               return vEdits === void 0 ? [] : vEdits;
             });
           };
-          event.waitUntil(middleware.willSaveWaitUntil ? middleware.willSaveWaitUntil(event, willSaveWaitUntil) : willSaveWaitUntil(event));
+          event.waitUntil(middleware2.willSaveWaitUntil ? middleware2.willSaveWaitUntil(event, willSaveWaitUntil) : willSaveWaitUntil(event));
         }
       }
       unregister(id) {
@@ -12488,7 +12488,7 @@ var require_completion = __commonJS({
         const provider = {
           provideCompletionItems: (document, position, token, context) => {
             const client2 = this._client;
-            const middleware = this._client.middleware;
+            const middleware2 = this._client.middleware;
             const provideCompletionItems = (document2, position2, context2, token2) => {
               return client2.sendRequest(vscode_languageserver_protocol_1.CompletionRequest.type, client2.code2ProtocolConverter.asCompletionParams(document2, position2, context2), token2).then((result) => {
                 if (token2.isCancellationRequested) {
@@ -12499,11 +12499,11 @@ var require_completion = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.CompletionRequest.type, token2, error, null);
               });
             };
-            return middleware.provideCompletionItem ? middleware.provideCompletionItem(document, position, context, token, provideCompletionItems) : provideCompletionItems(document, position, context, token);
+            return middleware2.provideCompletionItem ? middleware2.provideCompletionItem(document, position, context, token, provideCompletionItems) : provideCompletionItems(document, position, context, token);
           },
           resolveCompletionItem: options.resolveProvider ? (item, token) => {
             const client2 = this._client;
-            const middleware = this._client.middleware;
+            const middleware2 = this._client.middleware;
             const resolveCompletionItem = (item2, token2) => {
               return client2.sendRequest(vscode_languageserver_protocol_1.CompletionResolveRequest.type, client2.code2ProtocolConverter.asCompletionItem(item2, !!this.labelDetailsSupport.get(id)), token2).then((result) => {
                 if (token2.isCancellationRequested) {
@@ -12514,7 +12514,7 @@ var require_completion = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.CompletionResolveRequest.type, token2, error, item2);
               });
             };
-            return middleware.resolveCompletionItem ? middleware.resolveCompletionItem(item, token, resolveCompletionItem) : resolveCompletionItem(item, token);
+            return middleware2.resolveCompletionItem ? middleware2.resolveCompletionItem(item, token, resolveCompletionItem) : resolveCompletionItem(item, token);
           } : void 0
         };
         return [vscode_1.languages.registerCompletionItemProvider(this._client.protocol2CodeConverter.asDocumentSelector(selector), provider, ...triggerCharacters), provider];
@@ -12568,8 +12568,8 @@ var require_hover = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.HoverRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideHover ? middleware.provideHover(document, position, token, provideHover) : provideHover(document, position, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideHover ? middleware2.provideHover(document, position, token, provideHover) : provideHover(document, position, token);
           }
         };
         return [this.registerProvider(selector, provider), provider];
@@ -12623,8 +12623,8 @@ var require_definition = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.DefinitionRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideDefinition ? middleware.provideDefinition(document, position, token, provideDefinition) : provideDefinition(document, position, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideDefinition ? middleware2.provideDefinition(document, position, token, provideDefinition) : provideDefinition(document, position, token);
           }
         };
         return [this.registerProvider(selector, provider), provider];
@@ -12683,8 +12683,8 @@ var require_signatureHelp = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.SignatureHelpRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideSignatureHelp ? middleware.provideSignatureHelp(document, position, context, token, providerSignatureHelp) : providerSignatureHelp(document, position, context, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideSignatureHelp ? middleware2.provideSignatureHelp(document, position, context, token, providerSignatureHelp) : providerSignatureHelp(document, position, context, token);
           }
         };
         return [this.registerProvider(options, provider), provider];
@@ -12746,8 +12746,8 @@ var require_documentHighlight = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.DocumentHighlightRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideDocumentHighlights ? middleware.provideDocumentHighlights(document, position, token, _provideDocumentHighlights) : _provideDocumentHighlights(document, position, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideDocumentHighlights ? middleware2.provideDocumentHighlights(document, position, token, _provideDocumentHighlights) : _provideDocumentHighlights(document, position, token);
           }
         };
         return [vscode_1.languages.registerDocumentHighlightProvider(this._client.protocol2CodeConverter.asDocumentSelector(selector), provider), provider];
@@ -12846,8 +12846,8 @@ var require_documentSymbol = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.DocumentSymbolRequest.type, token2, error, null);
               }
             };
-            const middleware = client2.middleware;
-            return middleware.provideDocumentSymbols ? middleware.provideDocumentSymbols(document, token, _provideDocumentSymbols) : _provideDocumentSymbols(document, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideDocumentSymbols ? middleware2.provideDocumentSymbols(document, token, _provideDocumentSymbols) : _provideDocumentSymbols(document, token);
           }
         };
         const metaData = options.label !== void 0 ? { label: options.label } : void 0;
@@ -12907,8 +12907,8 @@ var require_workspaceSymbol = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.WorkspaceSymbolRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideWorkspaceSymbols ? middleware.provideWorkspaceSymbols(query, token, provideWorkspaceSymbols) : provideWorkspaceSymbols(query, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideWorkspaceSymbols ? middleware2.provideWorkspaceSymbols(query, token, provideWorkspaceSymbols) : provideWorkspaceSymbols(query, token);
           },
           resolveWorkspaceSymbol: options.resolveProvider === true ? (item, token) => {
             const client2 = this._client;
@@ -12922,8 +12922,8 @@ var require_workspaceSymbol = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.WorkspaceSymbolResolveRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.resolveWorkspaceSymbol ? middleware.resolveWorkspaceSymbol(item, token, resolveWorkspaceSymbol) : resolveWorkspaceSymbol(item, token);
+            const middleware2 = client2.middleware;
+            return middleware2.resolveWorkspaceSymbol ? middleware2.resolveWorkspaceSymbol(item, token, resolveWorkspaceSymbol) : resolveWorkspaceSymbol(item, token);
           } : void 0
         };
         return [vscode_1.languages.registerWorkspaceSymbolProvider(provider), provider];
@@ -12972,8 +12972,8 @@ var require_reference = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.ReferencesRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideReferences ? middleware.provideReferences(document, position, options2, token, _providerReferences) : _providerReferences(document, position, options2, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideReferences ? middleware2.provideReferences(document, position, options2, token, _providerReferences) : _providerReferences(document, position, options2, token);
           }
         };
         return [this.registerProvider(selector, provider), provider];
@@ -13052,12 +13052,12 @@ var require_codeAction = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.CodeActionRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideCodeActions ? middleware.provideCodeActions(document, range, context, token, _provideCodeActions) : _provideCodeActions(document, range, context, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideCodeActions ? middleware2.provideCodeActions(document, range, context, token, _provideCodeActions) : _provideCodeActions(document, range, context, token);
           },
           resolveCodeAction: options.resolveProvider ? (item, token) => {
             const client2 = this._client;
-            const middleware = this._client.middleware;
+            const middleware2 = this._client.middleware;
             const resolveCodeAction = async (item2, token2) => {
               return client2.sendRequest(vscode_languageserver_protocol_1.CodeActionResolveRequest.type, client2.code2ProtocolConverter.asCodeActionSync(item2), token2).then((result) => {
                 if (token2.isCancellationRequested) {
@@ -13068,7 +13068,7 @@ var require_codeAction = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.CodeActionResolveRequest.type, token2, error, item2);
               });
             };
-            return middleware.resolveCodeAction ? middleware.resolveCodeAction(item, token, resolveCodeAction) : resolveCodeAction(item, token);
+            return middleware2.resolveCodeAction ? middleware2.resolveCodeAction(item, token, resolveCodeAction) : resolveCodeAction(item, token);
           } : void 0
         };
         return [vscode_1.languages.registerCodeActionsProvider(this._client.protocol2CodeConverter.asDocumentSelector(selector), provider, options.codeActionKinds ? { providedCodeActionKinds: this._client.protocol2CodeConverter.asCodeActionKinds(options.codeActionKinds) } : void 0), provider];
@@ -13126,8 +13126,8 @@ var require_codeLens = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.CodeLensRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideCodeLenses ? middleware.provideCodeLenses(document, token, provideCodeLenses) : provideCodeLenses(document, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideCodeLenses ? middleware2.provideCodeLenses(document, token, provideCodeLenses) : provideCodeLenses(document, token);
           },
           resolveCodeLens: options.resolveProvider ? (codeLens, token) => {
             const client2 = this._client;
@@ -13141,8 +13141,8 @@ var require_codeLens = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.CodeLensResolveRequest.type, token2, error, codeLens2);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.resolveCodeLens ? middleware.resolveCodeLens(codeLens, token, resolveCodeLens) : resolveCodeLens(codeLens, token);
+            const middleware2 = client2.middleware;
+            return middleware2.resolveCodeLens ? middleware2.resolveCodeLens(codeLens, token, resolveCodeLens) : resolveCodeLens(codeLens, token);
           } : void 0
         };
         return [vscode_1.languages.registerCodeLensProvider(this._client.protocol2CodeConverter.asDocumentSelector(selector), provider), { provider, onDidChangeCodeLensEmitter: eventEmitter }];
@@ -13207,8 +13207,8 @@ var require_formatting = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.DocumentFormattingRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideDocumentFormattingEdits ? middleware.provideDocumentFormattingEdits(document, options2, token, provideDocumentFormattingEdits) : provideDocumentFormattingEdits(document, options2, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideDocumentFormattingEdits ? middleware2.provideDocumentFormattingEdits(document, options2, token, provideDocumentFormattingEdits) : provideDocumentFormattingEdits(document, options2, token);
           }
         };
         return [vscode_1.languages.registerDocumentFormattingEditProvider(this._client.protocol2CodeConverter.asDocumentSelector(selector), provider), provider];
@@ -13251,8 +13251,8 @@ var require_formatting = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.DocumentRangeFormattingRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideDocumentRangeFormattingEdits ? middleware.provideDocumentRangeFormattingEdits(document, range, options2, token, provideDocumentRangeFormattingEdits) : provideDocumentRangeFormattingEdits(document, range, options2, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideDocumentRangeFormattingEdits ? middleware2.provideDocumentRangeFormattingEdits(document, range, options2, token, provideDocumentRangeFormattingEdits) : provideDocumentRangeFormattingEdits(document, range, options2, token);
           }
         };
         if (options.rangesSupport) {
@@ -13273,8 +13273,8 @@ var require_formatting = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.DocumentRangesFormattingRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideDocumentRangesFormattingEdits ? middleware.provideDocumentRangesFormattingEdits(document, ranges, options2, token, provideDocumentRangesFormattingEdits) : provideDocumentRangesFormattingEdits(document, ranges, options2, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideDocumentRangesFormattingEdits ? middleware2.provideDocumentRangesFormattingEdits(document, ranges, options2, token, provideDocumentRangesFormattingEdits) : provideDocumentRangesFormattingEdits(document, ranges, options2, token);
           };
         }
         return [vscode_1.languages.registerDocumentRangeFormattingEditProvider(this._client.protocol2CodeConverter.asDocumentSelector(selector), provider), provider];
@@ -13316,8 +13316,8 @@ var require_formatting = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.DocumentOnTypeFormattingRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideOnTypeFormattingEdits ? middleware.provideOnTypeFormattingEdits(document, position, ch, options2, token, provideOnTypeFormattingEdits) : provideOnTypeFormattingEdits(document, position, ch, options2, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideOnTypeFormattingEdits ? middleware2.provideOnTypeFormattingEdits(document, position, ch, options2, token, provideOnTypeFormattingEdits) : provideOnTypeFormattingEdits(document, position, ch, options2, token);
           }
         };
         const moreTriggerCharacter = options.moreTriggerCharacter || [];
@@ -13344,11 +13344,11 @@ var require_rename = __commonJS({
         super(client2, vscode_languageserver_protocol_1.RenameRequest.type);
       }
       fillClientCapabilities(capabilities) {
-        let rename = (0, features_1.ensure)((0, features_1.ensure)(capabilities, "textDocument"), "rename");
-        rename.dynamicRegistration = true;
-        rename.prepareSupport = true;
-        rename.prepareSupportDefaultBehavior = vscode_languageserver_protocol_1.PrepareSupportDefaultBehavior.Identifier;
-        rename.honorsChangeAnnotations = true;
+        let rename2 = (0, features_1.ensure)((0, features_1.ensure)(capabilities, "textDocument"), "rename");
+        rename2.dynamicRegistration = true;
+        rename2.prepareSupport = true;
+        rename2.prepareSupportDefaultBehavior = vscode_languageserver_protocol_1.PrepareSupportDefaultBehavior.Identifier;
+        rename2.honorsChangeAnnotations = true;
       }
       initialize(capabilities, documentSelector) {
         const options = this.getRegistrationOptions(documentSelector, capabilities.renameProvider);
@@ -13380,8 +13380,8 @@ var require_rename = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.RenameRequest.type, token2, error, null, false);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideRenameEdits ? middleware.provideRenameEdits(document, position, newName, token, provideRenameEdits) : provideRenameEdits(document, position, newName, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideRenameEdits ? middleware2.provideRenameEdits(document, position, newName, token, provideRenameEdits) : provideRenameEdits(document, position, newName, token);
           },
           prepareRename: options.prepareProvider ? (document, position, token) => {
             const client2 = this._client;
@@ -13413,8 +13413,8 @@ var require_rename = __commonJS({
                 }
               });
             };
-            const middleware = client2.middleware;
-            return middleware.prepareRename ? middleware.prepareRename(document, position, token, prepareRename) : prepareRename(document, position, token);
+            const middleware2 = client2.middleware;
+            return middleware2.prepareRename ? middleware2.prepareRename(document, position, token, prepareRename) : prepareRename(document, position, token);
           } : void 0
         };
         return [this.registerProvider(selector, provider), provider];
@@ -13472,8 +13472,8 @@ var require_documentLink = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.DocumentLinkRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideDocumentLinks ? middleware.provideDocumentLinks(document, token, provideDocumentLinks) : provideDocumentLinks(document, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideDocumentLinks ? middleware2.provideDocumentLinks(document, token, provideDocumentLinks) : provideDocumentLinks(document, token);
           },
           resolveDocumentLink: options.resolveProvider ? (link, token) => {
             const client2 = this._client;
@@ -13487,8 +13487,8 @@ var require_documentLink = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.DocumentLinkResolveRequest.type, token2, error, link2);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.resolveDocumentLink ? middleware.resolveDocumentLink(link, token, resolveDocumentLink) : resolveDocumentLink(link, token);
+            const middleware2 = client2.middleware;
+            return middleware2.resolveDocumentLink ? middleware2.resolveDocumentLink(link, token, resolveDocumentLink) : resolveDocumentLink(link, token);
           } : void 0
         };
         return [vscode_1.languages.registerDocumentLinkProvider(this._client.protocol2CodeConverter.asDocumentSelector(selector), provider), provider];
@@ -13533,7 +13533,7 @@ var require_executeCommand = __commonJS({
       }
       register(data) {
         const client2 = this._client;
-        const middleware = client2.middleware;
+        const middleware2 = client2.middleware;
         const executeCommand = (command, args) => {
           let params = {
             command,
@@ -13547,7 +13547,7 @@ var require_executeCommand = __commonJS({
           const disposables = [];
           for (const command of data.registerOptions.commands) {
             disposables.push(vscode_1.commands.registerCommand(command, (...args) => {
-              return middleware.executeCommand ? middleware.executeCommand(command, args, executeCommand) : executeCommand(command, args);
+              return middleware2.executeCommand ? middleware2.executeCommand(command, args, executeCommand) : executeCommand(command, args);
             }));
           }
           this._commands.set(data.id, disposables);
@@ -13710,8 +13710,8 @@ var require_colorProvider = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.ColorPresentationRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideColorPresentations ? middleware.provideColorPresentations(color, context, token, provideColorPresentations) : provideColorPresentations(color, context, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideColorPresentations ? middleware2.provideColorPresentations(color, context, token, provideColorPresentations) : provideColorPresentations(color, context, token);
           },
           provideDocumentColors: (document, token) => {
             const client2 = this._client;
@@ -13728,8 +13728,8 @@ var require_colorProvider = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.DocumentColorRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideDocumentColors ? middleware.provideDocumentColors(document, token, provideDocumentColors) : provideDocumentColors(document, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideDocumentColors ? middleware2.provideDocumentColors(document, token, provideDocumentColors) : provideDocumentColors(document, token);
           }
         };
         return [vscode_1.languages.registerColorProvider(this._client.protocol2CodeConverter.asDocumentSelector(selector), provider), provider];
@@ -13779,8 +13779,8 @@ var require_implementation = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.ImplementationRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideImplementation ? middleware.provideImplementation(document, position, token, provideImplementation) : provideImplementation(document, position, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideImplementation ? middleware2.provideImplementation(document, position, token, provideImplementation) : provideImplementation(document, position, token);
           }
         };
         return [this.registerProvider(selector, provider), provider];
@@ -13834,8 +13834,8 @@ var require_typeDefinition = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.TypeDefinitionRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideTypeDefinition ? middleware.provideTypeDefinition(document, position, token, provideTypeDefinition) : provideTypeDefinition(document, position, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideTypeDefinition ? middleware2.provideTypeDefinition(document, position, token, provideTypeDefinition) : provideTypeDefinition(document, position, token);
           }
         };
         return [this.registerProvider(selector, provider), provider];
@@ -13907,8 +13907,8 @@ var require_workspaceFolder = __commonJS({
             });
             return result;
           };
-          const middleware = client2.middleware.workspace;
-          return middleware && middleware.workspaceFolders ? middleware.workspaceFolders(token, workspaceFolders) : workspaceFolders(token);
+          const middleware2 = client2.middleware.workspace;
+          return middleware2 && middleware2.workspaceFolders ? middleware2.workspaceFolders(token, workspaceFolders) : workspaceFolders(token);
         });
         const value = access(access(access(capabilities, "workspace"), "workspaceFolders"), "changeNotifications");
         let id;
@@ -13956,8 +13956,8 @@ var require_workspaceFolder = __commonJS({
           let didChangeWorkspaceFolders = (event2) => {
             return this.doSendEvent(event2.added, event2.removed);
           };
-          let middleware = client2.middleware.workspace;
-          const promise = middleware && middleware.didChangeWorkspaceFolders ? middleware.didChangeWorkspaceFolders(event, didChangeWorkspaceFolders) : didChangeWorkspaceFolders(event);
+          let middleware2 = client2.middleware.workspace;
+          const promise = middleware2 && middleware2.didChangeWorkspaceFolders ? middleware2.didChangeWorkspaceFolders(event, didChangeWorkspaceFolders) : didChangeWorkspaceFolders(event);
           promise.catch((error) => {
             this._client.error(`Sending notification ${vscode_languageserver_protocol_1.DidChangeWorkspaceFoldersNotification.type.method} failed`, error);
           });
@@ -14044,8 +14044,8 @@ var require_foldingRange = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.FoldingRangeRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideFoldingRanges ? middleware.provideFoldingRanges(document, context, token, provideFoldingRanges) : provideFoldingRanges(document, context, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideFoldingRanges ? middleware2.provideFoldingRanges(document, context, token, provideFoldingRanges) : provideFoldingRanges(document, context, token);
           }
         };
         return [vscode_1.languages.registerFoldingRangeProvider(this._client.protocol2CodeConverter.asDocumentSelector(selector), provider), { provider, onDidChangeFoldingRange: eventEmitter }];
@@ -14095,8 +14095,8 @@ var require_declaration = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.DeclarationRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideDeclaration ? middleware.provideDeclaration(document, position, token, provideDeclaration) : provideDeclaration(document, position, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideDeclaration ? middleware2.provideDeclaration(document, position, token, provideDeclaration) : provideDeclaration(document, position, token);
           }
         };
         return [this.registerProvider(selector, provider), provider];
@@ -14152,8 +14152,8 @@ var require_selectionRange = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.SelectionRangeRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideSelectionRanges ? middleware.provideSelectionRanges(document, positions, token, provideSelectionRanges) : provideSelectionRanges(document, positions, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideSelectionRanges ? middleware2.provideSelectionRanges(document, positions, token, provideSelectionRanges) : provideSelectionRanges(document, positions, token);
           }
         };
         return [this.registerProvider(selector, provider), provider];
@@ -14228,7 +14228,7 @@ var require_callHierarchy = __commonJS({
       }
       prepareCallHierarchy(document, position, token) {
         const client2 = this.client;
-        const middleware = this.middleware;
+        const middleware2 = this.middleware;
         const prepareCallHierarchy = (document2, position2, token2) => {
           const params = client2.code2ProtocolConverter.asTextDocumentPositionParams(document2, position2);
           return client2.sendRequest(vscode_languageserver_protocol_1.CallHierarchyPrepareRequest.type, params, token2).then((result) => {
@@ -14240,11 +14240,11 @@ var require_callHierarchy = __commonJS({
             return client2.handleFailedRequest(vscode_languageserver_protocol_1.CallHierarchyPrepareRequest.type, token2, error, null);
           });
         };
-        return middleware.prepareCallHierarchy ? middleware.prepareCallHierarchy(document, position, token, prepareCallHierarchy) : prepareCallHierarchy(document, position, token);
+        return middleware2.prepareCallHierarchy ? middleware2.prepareCallHierarchy(document, position, token, prepareCallHierarchy) : prepareCallHierarchy(document, position, token);
       }
       provideCallHierarchyIncomingCalls(item, token) {
         const client2 = this.client;
-        const middleware = this.middleware;
+        const middleware2 = this.middleware;
         const provideCallHierarchyIncomingCalls = (item2, token2) => {
           const params = {
             item: client2.code2ProtocolConverter.asCallHierarchyItem(item2)
@@ -14258,11 +14258,11 @@ var require_callHierarchy = __commonJS({
             return client2.handleFailedRequest(vscode_languageserver_protocol_1.CallHierarchyIncomingCallsRequest.type, token2, error, null);
           });
         };
-        return middleware.provideCallHierarchyIncomingCalls ? middleware.provideCallHierarchyIncomingCalls(item, token, provideCallHierarchyIncomingCalls) : provideCallHierarchyIncomingCalls(item, token);
+        return middleware2.provideCallHierarchyIncomingCalls ? middleware2.provideCallHierarchyIncomingCalls(item, token, provideCallHierarchyIncomingCalls) : provideCallHierarchyIncomingCalls(item, token);
       }
       provideCallHierarchyOutgoingCalls(item, token) {
         const client2 = this.client;
-        const middleware = this.middleware;
+        const middleware2 = this.middleware;
         const provideCallHierarchyOutgoingCalls = (item2, token2) => {
           const params = {
             item: client2.code2ProtocolConverter.asCallHierarchyItem(item2)
@@ -14276,7 +14276,7 @@ var require_callHierarchy = __commonJS({
             return client2.handleFailedRequest(vscode_languageserver_protocol_1.CallHierarchyOutgoingCallsRequest.type, token2, error, null);
           });
         };
-        return middleware.provideCallHierarchyOutgoingCalls ? middleware.provideCallHierarchyOutgoingCalls(item, token, provideCallHierarchyOutgoingCalls) : provideCallHierarchyOutgoingCalls(item, token);
+        return middleware2.provideCallHierarchyOutgoingCalls ? middleware2.provideCallHierarchyOutgoingCalls(item, token, provideCallHierarchyOutgoingCalls) : provideCallHierarchyOutgoingCalls(item, token);
       }
     };
     var CallHierarchyFeature = class extends features_1.TextDocumentLanguageFeature {
@@ -14394,7 +14394,7 @@ var require_semanticTokens = __commonJS({
           onDidChangeSemanticTokens: eventEmitter.event,
           provideDocumentSemanticTokens: (document, token) => {
             const client3 = this._client;
-            const middleware = client3.middleware;
+            const middleware2 = client3.middleware;
             const provideDocumentSemanticTokens = (document2, token2) => {
               const params = {
                 textDocument: client3.code2ProtocolConverter.asTextDocumentIdentifier(document2)
@@ -14408,11 +14408,11 @@ var require_semanticTokens = __commonJS({
                 return client3.handleFailedRequest(vscode_languageserver_protocol_1.SemanticTokensRequest.type, token2, error, null);
               });
             };
-            return middleware.provideDocumentSemanticTokens ? middleware.provideDocumentSemanticTokens(document, token, provideDocumentSemanticTokens) : provideDocumentSemanticTokens(document, token);
+            return middleware2.provideDocumentSemanticTokens ? middleware2.provideDocumentSemanticTokens(document, token, provideDocumentSemanticTokens) : provideDocumentSemanticTokens(document, token);
           },
           provideDocumentSemanticTokensEdits: hasEditProvider ? (document, previousResultId, token) => {
             const client3 = this._client;
-            const middleware = client3.middleware;
+            const middleware2 = client3.middleware;
             const provideDocumentSemanticTokensEdits = (document2, previousResultId2, token2) => {
               const params = {
                 textDocument: client3.code2ProtocolConverter.asTextDocumentIdentifier(document2),
@@ -14431,14 +14431,14 @@ var require_semanticTokens = __commonJS({
                 return client3.handleFailedRequest(vscode_languageserver_protocol_1.SemanticTokensDeltaRequest.type, token2, error, null);
               });
             };
-            return middleware.provideDocumentSemanticTokensEdits ? middleware.provideDocumentSemanticTokensEdits(document, previousResultId, token, provideDocumentSemanticTokensEdits) : provideDocumentSemanticTokensEdits(document, previousResultId, token);
+            return middleware2.provideDocumentSemanticTokensEdits ? middleware2.provideDocumentSemanticTokensEdits(document, previousResultId, token, provideDocumentSemanticTokensEdits) : provideDocumentSemanticTokensEdits(document, previousResultId, token);
           } : void 0
         } : void 0;
         const hasRangeProvider = options.range === true;
         const rangeProvider = hasRangeProvider ? {
           provideDocumentRangeSemanticTokens: (document, range, token) => {
             const client3 = this._client;
-            const middleware = client3.middleware;
+            const middleware2 = client3.middleware;
             const provideDocumentRangeSemanticTokens = (document2, range2, token2) => {
               const params = {
                 textDocument: client3.code2ProtocolConverter.asTextDocumentIdentifier(document2),
@@ -14453,7 +14453,7 @@ var require_semanticTokens = __commonJS({
                 return client3.handleFailedRequest(vscode_languageserver_protocol_1.SemanticTokensRangeRequest.type, token2, error, null);
               });
             };
-            return middleware.provideDocumentRangeSemanticTokens ? middleware.provideDocumentRangeSemanticTokens(document, range, token, provideDocumentRangeSemanticTokens) : provideDocumentRangeSemanticTokens(document, range, token);
+            return middleware2.provideDocumentRangeSemanticTokens ? middleware2.provideDocumentRangeSemanticTokens(document, range, token, provideDocumentRangeSemanticTokens) : provideDocumentRangeSemanticTokens(document, range, token);
           }
         } : void 0;
         const disposables = [];
@@ -14670,8 +14670,8 @@ var require_fileOperations = __commonJS({
         super(client2, code.workspace.onDidCreateFiles, proto.DidCreateFilesNotification.type, "didCreate", "didCreate", (i) => i, client2.code2ProtocolConverter.asDidCreateFilesParams);
       }
       doSend(event, next) {
-        const middleware = this._client.middleware.workspace;
-        return middleware?.didCreateFiles ? middleware.didCreateFiles(event, next) : next(event);
+        const middleware2 = this._client.middleware.workspace;
+        return middleware2?.didCreateFiles ? middleware2.didCreateFiles(event, next) : next(event);
       }
     };
     exports2.DidCreateFilesFeature = DidCreateFilesFeature;
@@ -14690,8 +14690,8 @@ var require_fileOperations = __commonJS({
       }
       doSend(event, next) {
         this.clearFileTypeCache();
-        const middleware = this._client.middleware.workspace;
-        return middleware?.didRenameFiles ? middleware.didRenameFiles(event, next) : next(event);
+        const middleware2 = this._client.middleware.workspace;
+        return middleware2?.didRenameFiles ? middleware2.didRenameFiles(event, next) : next(event);
       }
     };
     exports2.DidRenameFilesFeature = DidRenameFilesFeature;
@@ -14710,8 +14710,8 @@ var require_fileOperations = __commonJS({
       }
       doSend(event, next) {
         this.clearFileTypeCache();
-        const middleware = this._client.middleware.workspace;
-        return middleware?.didDeleteFiles ? middleware.didDeleteFiles(event, next) : next(event);
+        const middleware2 = this._client.middleware.workspace;
+        return middleware2?.didDeleteFiles ? middleware2.didDeleteFiles(event, next) : next(event);
       }
     };
     exports2.DidDeleteFilesFeature = DidDeleteFilesFeature;
@@ -14743,8 +14743,8 @@ var require_fileOperations = __commonJS({
         super(client2, code.workspace.onWillCreateFiles, proto.WillCreateFilesRequest.type, "willCreate", "willCreate", (i) => i, client2.code2ProtocolConverter.asWillCreateFilesParams);
       }
       doSend(event, next) {
-        const middleware = this._client.middleware.workspace;
-        return middleware?.willCreateFiles ? middleware.willCreateFiles(event, next) : next(event);
+        const middleware2 = this._client.middleware.workspace;
+        return middleware2?.willCreateFiles ? middleware2.willCreateFiles(event, next) : next(event);
       }
     };
     exports2.WillCreateFilesFeature = WillCreateFilesFeature;
@@ -14753,8 +14753,8 @@ var require_fileOperations = __commonJS({
         super(client2, code.workspace.onWillRenameFiles, proto.WillRenameFilesRequest.type, "willRename", "willRename", (i) => i.oldUri, client2.code2ProtocolConverter.asWillRenameFilesParams);
       }
       doSend(event, next) {
-        const middleware = this._client.middleware.workspace;
-        return middleware?.willRenameFiles ? middleware.willRenameFiles(event, next) : next(event);
+        const middleware2 = this._client.middleware.workspace;
+        return middleware2?.willRenameFiles ? middleware2.willRenameFiles(event, next) : next(event);
       }
     };
     exports2.WillRenameFilesFeature = WillRenameFilesFeature;
@@ -14763,8 +14763,8 @@ var require_fileOperations = __commonJS({
         super(client2, code.workspace.onWillDeleteFiles, proto.WillDeleteFilesRequest.type, "willDelete", "willDelete", (i) => i, client2.code2ProtocolConverter.asWillDeleteFilesParams);
       }
       doSend(event, next) {
-        const middleware = this._client.middleware.workspace;
-        return middleware?.willDeleteFiles ? middleware.willDeleteFiles(event, next) : next(event);
+        const middleware2 = this._client.middleware.workspace;
+        return middleware2?.willDeleteFiles ? middleware2.willDeleteFiles(event, next) : next(event);
       }
     };
     exports2.WillDeleteFilesFeature = WillDeleteFilesFeature;
@@ -14810,8 +14810,8 @@ var require_linkedEditingRange = __commonJS({
                 return client2.handleFailedRequest(proto.LinkedEditingRangeRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideLinkedEditingRange ? middleware.provideLinkedEditingRange(document, position, token, provideLinkedEditing) : provideLinkedEditing(document, position, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideLinkedEditingRange ? middleware2.provideLinkedEditingRange(document, position, token, provideLinkedEditing) : provideLinkedEditing(document, position, token);
           }
         };
         return [this.registerProvider(selector, provider), provider];
@@ -14840,7 +14840,7 @@ var require_typeHierarchy = __commonJS({
       }
       prepareTypeHierarchy(document, position, token) {
         const client2 = this.client;
-        const middleware = this.middleware;
+        const middleware2 = this.middleware;
         const prepareTypeHierarchy = (document2, position2, token2) => {
           const params = client2.code2ProtocolConverter.asTextDocumentPositionParams(document2, position2);
           return client2.sendRequest(vscode_languageserver_protocol_1.TypeHierarchyPrepareRequest.type, params, token2).then((result) => {
@@ -14852,11 +14852,11 @@ var require_typeHierarchy = __commonJS({
             return client2.handleFailedRequest(vscode_languageserver_protocol_1.TypeHierarchyPrepareRequest.type, token2, error, null);
           });
         };
-        return middleware.prepareTypeHierarchy ? middleware.prepareTypeHierarchy(document, position, token, prepareTypeHierarchy) : prepareTypeHierarchy(document, position, token);
+        return middleware2.prepareTypeHierarchy ? middleware2.prepareTypeHierarchy(document, position, token, prepareTypeHierarchy) : prepareTypeHierarchy(document, position, token);
       }
       provideTypeHierarchySupertypes(item, token) {
         const client2 = this.client;
-        const middleware = this.middleware;
+        const middleware2 = this.middleware;
         const provideTypeHierarchySupertypes = (item2, token2) => {
           const params = {
             item: client2.code2ProtocolConverter.asTypeHierarchyItem(item2)
@@ -14870,11 +14870,11 @@ var require_typeHierarchy = __commonJS({
             return client2.handleFailedRequest(vscode_languageserver_protocol_1.TypeHierarchySupertypesRequest.type, token2, error, null);
           });
         };
-        return middleware.provideTypeHierarchySupertypes ? middleware.provideTypeHierarchySupertypes(item, token, provideTypeHierarchySupertypes) : provideTypeHierarchySupertypes(item, token);
+        return middleware2.provideTypeHierarchySupertypes ? middleware2.provideTypeHierarchySupertypes(item, token, provideTypeHierarchySupertypes) : provideTypeHierarchySupertypes(item, token);
       }
       provideTypeHierarchySubtypes(item, token) {
         const client2 = this.client;
-        const middleware = this.middleware;
+        const middleware2 = this.middleware;
         const provideTypeHierarchySubtypes = (item2, token2) => {
           const params = {
             item: client2.code2ProtocolConverter.asTypeHierarchyItem(item2)
@@ -14888,7 +14888,7 @@ var require_typeHierarchy = __commonJS({
             return client2.handleFailedRequest(vscode_languageserver_protocol_1.TypeHierarchySubtypesRequest.type, token2, error, null);
           });
         };
-        return middleware.provideTypeHierarchySubtypes ? middleware.provideTypeHierarchySubtypes(item, token, provideTypeHierarchySubtypes) : provideTypeHierarchySubtypes(item, token);
+        return middleware2.provideTypeHierarchySubtypes ? middleware2.provideTypeHierarchySubtypes(item, token, provideTypeHierarchySubtypes) : provideTypeHierarchySubtypes(item, token);
       }
     };
     var TypeHierarchyFeature = class extends features_1.TextDocumentLanguageFeature {
@@ -14967,8 +14967,8 @@ var require_inlineValue = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.InlineValueRequest.type, token2, error, null);
               });
             };
-            const middleware = client2.middleware;
-            return middleware.provideInlineValues ? middleware.provideInlineValues(document, viewPort, context, token, provideInlineValues) : provideInlineValues(document, viewPort, context, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideInlineValues ? middleware2.provideInlineValues(document, viewPort, context, token, provideInlineValues) : provideInlineValues(document, viewPort, context, token);
           }
         };
         return [this.registerProvider(selector, provider), { provider, onDidChangeInlineValues: eventEmitter }];
@@ -15036,8 +15036,8 @@ var require_inlayHint = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.InlayHintRequest.type, token2, error, null);
               }
             };
-            const middleware = client2.middleware;
-            return middleware.provideInlayHints ? middleware.provideInlayHints(document, viewPort, token, provideInlayHints) : provideInlayHints(document, viewPort, token);
+            const middleware2 = client2.middleware;
+            return middleware2.provideInlayHints ? middleware2.provideInlayHints(document, viewPort, token, provideInlayHints) : provideInlayHints(document, viewPort, token);
           }
         };
         provider.resolveInlayHint = options.resolveProvider === true ? (hint, token) => {
@@ -15054,8 +15054,8 @@ var require_inlayHint = __commonJS({
               return client2.handleFailedRequest(vscode_languageserver_protocol_1.InlayHintResolveRequest.type, token2, error, null);
             }
           };
-          const middleware = client2.middleware;
-          return middleware.resolveInlayHint ? middleware.resolveInlayHint(hint, token, resolveInlayHint) : resolveInlayHint(hint, token);
+          const middleware2 = client2.middleware;
+          return middleware2.resolveInlayHint ? middleware2.resolveInlayHint(hint, token, resolveInlayHint) : resolveInlayHint(hint, token);
         } : void 0;
         return [this.registerProvider(selector, provider), { provider, onDidChangeInlayHints: eventEmitter }];
       }
@@ -15100,7 +15100,7 @@ var require_inlineCompletion = __commonJS({
         const provider = {
           provideInlineCompletionItems: (document, position, context, token) => {
             const client2 = this._client;
-            const middleware = this._client.middleware;
+            const middleware2 = this._client.middleware;
             const provideInlineCompletionItems = (document2, position2, context2, token2) => {
               return client2.sendRequest(vscode_languageserver_protocol_1.InlineCompletionRequest.type, client2.code2ProtocolConverter.asInlineCompletionParams(document2, position2, context2), token2).then((result) => {
                 if (token2.isCancellationRequested) {
@@ -15111,7 +15111,7 @@ var require_inlineCompletion = __commonJS({
                 return client2.handleFailedRequest(vscode_languageserver_protocol_1.InlineCompletionRequest.type, token2, error, null);
               });
             };
-            return middleware.provideInlineCompletionItems ? middleware.provideInlineCompletionItems(document, position, context, token, provideInlineCompletionItems) : provideInlineCompletionItems(document, position, context, token);
+            return middleware2.provideInlineCompletionItems ? middleware2.provideInlineCompletionItems(document, position, context, token, provideInlineCompletionItems) : provideInlineCompletionItems(document, position, context, token);
           }
         };
         return [vscode_1.languages.registerInlineCompletionItemProvider(this._client.protocol2CodeConverter.asDocumentSelector(selector), provider), provider];
@@ -15788,9 +15788,9 @@ var require_client = __commonJS({
                 return { success: false };
               }
             };
-            const middleware = this._clientOptions.middleware.window?.showDocument;
-            if (middleware !== void 0) {
-              return middleware(params, showDocument);
+            const middleware2 = this._clientOptions.middleware.window?.showDocument;
+            if (middleware2 !== void 0) {
+              return middleware2(params, showDocument);
             } else {
               return showDocument(params);
             }
@@ -16095,9 +16095,9 @@ var require_client = __commonJS({
         this._p2c.asDiagnostics(diagnostics, tokenSource.token).then((converted) => {
           if (!tokenSource.token.isCancellationRequested) {
             const uri = this._p2c.asUri(document);
-            const middleware = this.clientOptions.middleware;
-            if (middleware.handleDiagnostics) {
-              middleware.handleDiagnostics(uri, converted, (uri2, diagnostics2) => this.setDiagnostics(uri2, diagnostics2));
+            const middleware2 = this.clientOptions.middleware;
+            if (middleware2.handleDiagnostics) {
+              middleware2.handleDiagnostics(uri, converted, (uri2, diagnostics2) => this.setDiagnostics(uri2, diagnostics2));
             } else {
               this.setDiagnostics(uri, converted);
             }
@@ -16373,9 +16373,9 @@ ${error.message}`, void 0, handlerResult.handled === true ? false : "force");
         }
       }
       async handleRegistrationRequest(params) {
-        const middleware = this.clientOptions.middleware?.handleRegisterCapability;
-        if (middleware) {
-          return middleware(params, (nextParams) => this.doRegisterCapability(nextParams));
+        const middleware2 = this.clientOptions.middleware?.handleRegisterCapability;
+        if (middleware2) {
+          return middleware2(params, (nextParams) => this.doRegisterCapability(nextParams));
         } else {
           return this.doRegisterCapability(params);
         }
@@ -16406,9 +16406,9 @@ ${error.message}`, void 0, handlerResult.handled === true ? false : "force");
         }
       }
       async handleUnregistrationRequest(params) {
-        const middleware = this.clientOptions.middleware?.handleUnregisterCapability;
-        if (middleware) {
-          return middleware(params, (nextParams) => this.doUnregisterCapability(nextParams));
+        const middleware2 = this.clientOptions.middleware?.handleUnregisterCapability;
+        if (middleware2) {
+          return middleware2(params, (nextParams) => this.doUnregisterCapability(nextParams));
         } else {
           return this.doUnregisterCapability(params);
         }
@@ -18571,6 +18571,75 @@ var fs = require("fs");
 var path = require("path");
 var vscode = require("vscode");
 var { LanguageClient, RevealOutputChannelOn } = require_node3();
+var commandPrefix = "gone.";
+var serverCommands = /* @__PURE__ */ new Set();
+function rename(cmd) {
+  if (cmd && typeof cmd.command === "string" && serverCommands.has(cmd.command)) {
+    cmd.command = commandPrefix + cmd.command;
+  }
+  return cmd;
+}
+function renameAction(item) {
+  if (!item) {
+    return item;
+  }
+  if (typeof item.command === "string") {
+    return rename(item);
+  }
+  rename(item.command);
+  return item;
+}
+function renameAll(items, fn) {
+  if (Array.isArray(items)) {
+    items.forEach(fn);
+  }
+  return items;
+}
+function renameCompletion(result) {
+  const items = Array.isArray(result) ? result : result && result.items;
+  renameAll(items, (item) => rename(item.command));
+  return result;
+}
+var middleware = {
+  provideCodeActions: async (doc, range, ctx, token, next) => renameAll(await next(doc, range, ctx, token), renameAction),
+  resolveCodeAction: async (item, token, next) => renameAction(await next(item, token)),
+  provideCodeLenses: async (doc, token, next) => renameAll(await next(doc, token), (lens) => rename(lens.command)),
+  resolveCodeLens: async (lens, token, next) => {
+    const res = await next(lens, token);
+    if (res) {
+      rename(res.command);
+    }
+    return res;
+  },
+  provideCompletionItem: async (doc, pos, ctx, token, next) => renameCompletion(await next(doc, pos, ctx, token)),
+  resolveCompletionItem: async (item, token, next) => {
+    const res = await next(item, token);
+    if (res) {
+      rename(res.command);
+    }
+    return res;
+  }
+};
+function ownCommands(c) {
+  const feature = c.getFeature("workspace/executeCommand");
+  if (!feature) {
+    return;
+  }
+  feature.register = function(data) {
+    const disposables = [];
+    for (const command of data.registerOptions && data.registerOptions.commands || []) {
+      serverCommands.add(command);
+      disposables.push(vscode.commands.registerCommand(
+        commandPrefix + command,
+        (...args) => c.sendRequest("workspace/executeCommand", { command, arguments: args }).then(void 0, (err) => {
+          output.appendLine(`${command}: ${err && err.message ? err.message : err}`);
+          vscode.window.showErrorMessage(`Gone: ${command} failed: ${err && err.message ? err.message : err}`);
+        })
+      ));
+    }
+    this._commands.set(data.id, disposables);
+  };
+}
 var exe = process.platform === "win32" ? ".exe" : "";
 var client;
 var output;
@@ -18675,6 +18744,7 @@ async function start(context) {
       outputChannel: output,
       revealOutputChannelOn: RevealOutputChannelOn.Never,
       initializationOptions: config().get("serverSettings") || {},
+      middleware,
       synchronize: {
         // A rebuild rewrites the manifest; gonepls re-reads it itself,
         // but source changes on disk must still reach the server.
@@ -18682,6 +18752,7 @@ async function start(context) {
       }
     }
   );
+  ownCommands(client);
   try {
     await client.start();
   } catch (err) {

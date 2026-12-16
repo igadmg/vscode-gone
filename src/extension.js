@@ -13,6 +13,91 @@ const path = require('path');
 const vscode = require('vscode');
 const { LanguageClient, RevealOutputChannelOn } = require('vscode-languageclient/node');
 
+// gonepls is gopls: it announces the same gopls.* commands, and
+// vscode-languageclient registers a server's commands in VS Code globally.
+// With the Go extension's gopls running in the same window, the second
+// client to start fails with "command 'gopls.add_dependency' already
+// exists". The commands of gonepls are registered as gone.gopls.* instead,
+// and the middleware below renames them in what the server sends back.
+const commandPrefix = 'gone.';
+/** @type {Set<string>} */
+const serverCommands = new Set();
+
+// rename points a command of gonepls at its gone.* registration, in place.
+function rename(cmd) {
+	if (cmd && typeof cmd.command === 'string' && serverCommands.has(cmd.command)) {
+		cmd.command = commandPrefix + cmd.command;
+	}
+	return cmd;
+}
+
+function renameAction(item) {
+	if (!item) {
+		return item;
+	}
+	if (typeof item.command === 'string') {
+		return rename(item); // a Command
+	}
+	rename(item.command); // a CodeAction
+	return item;
+}
+
+function renameAll(items, fn) {
+	if (Array.isArray(items)) {
+		items.forEach(fn);
+	}
+	return items;
+}
+
+function renameCompletion(result) {
+	const items = Array.isArray(result) ? result : result && result.items;
+	renameAll(items, (item) => rename(item.command));
+	return result;
+}
+
+const middleware = {
+	provideCodeActions: async (doc, range, ctx, token, next) => renameAll(await next(doc, range, ctx, token), renameAction),
+	resolveCodeAction: async (item, token, next) => renameAction(await next(item, token)),
+	provideCodeLenses: async (doc, token, next) => renameAll(await next(doc, token), (lens) => rename(lens.command)),
+	resolveCodeLens: async (lens, token, next) => {
+		const res = await next(lens, token);
+		if (res) {
+			rename(res.command);
+		}
+		return res;
+	},
+	provideCompletionItem: async (doc, pos, ctx, token, next) => renameCompletion(await next(doc, pos, ctx, token)),
+	resolveCompletionItem: async (item, token, next) => {
+		const res = await next(item, token);
+		if (res) {
+			rename(res.command);
+		}
+		return res;
+	},
+};
+
+// ownCommands makes the client register the server's commands under
+// commandPrefix; invoking one sends the original name to gonepls.
+function ownCommands(c) {
+	const feature = c.getFeature('workspace/executeCommand');
+	if (!feature) {
+		return;
+	}
+	feature.register = function (data) {
+		const disposables = [];
+		for (const command of (data.registerOptions && data.registerOptions.commands) || []) {
+			serverCommands.add(command);
+			disposables.push(vscode.commands.registerCommand(commandPrefix + command, (...args) =>
+				c.sendRequest('workspace/executeCommand', { command, arguments: args }).then(undefined, (err) => {
+					output.appendLine(`${command}: ${err && err.message ? err.message : err}`);
+					vscode.window.showErrorMessage(`Gone: ${command} failed: ${err && err.message ? err.message : err}`);
+				}),
+			));
+		}
+		this._commands.set(data.id, disposables);
+	};
+}
+
 const exe = process.platform === 'win32' ? '.exe' : '';
 
 /** @type {LanguageClient | undefined} */
@@ -144,6 +229,7 @@ async function start(context) {
 			outputChannel: output,
 			revealOutputChannelOn: RevealOutputChannelOn.Never,
 			initializationOptions: config().get('serverSettings') || {},
+			middleware,
 			synchronize: {
 				// A rebuild rewrites the manifest; gonepls re-reads it itself,
 				// but source changes on disk must still reach the server.
@@ -151,6 +237,7 @@ async function start(context) {
 			},
 		},
 	);
+	ownCommands(client);
 	try {
 		await client.start();
 	} catch (err) {
