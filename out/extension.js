@@ -18588,6 +18588,10 @@ function expand(value) {
   const ws = firstFolder() || "";
   value = value.replace(/\$\{workspaceFolder\}/g, ws);
   value = value.replace(/\$\{env:([^}]+)\}/g, (_, name) => process.env[name] || "");
+  value = value.trim();
+  if (!value) {
+    return void 0;
+  }
   if (value === "~" || value.startsWith("~/") || value.startsWith("~\\")) {
     value = path.join(require("os").homedir(), value.slice(1));
   }

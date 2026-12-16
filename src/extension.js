@@ -37,6 +37,12 @@ function expand(value) {
 	const ws = firstFolder() || '';
 	value = value.replace(/\$\{workspaceFolder\}/g, ws);
 	value = value.replace(/\$\{env:([^}]+)\}/g, (_, name) => process.env[name] || '');
+	// An unset ${env:NAME} leaves nothing: that is an unset setting, not
+	// the workspace folder the join below would make of it.
+	value = value.trim();
+	if (!value) {
+		return undefined;
+	}
 	if (value === '~' || value.startsWith('~/') || value.startsWith('~\\')) {
 		value = path.join(require('os').homedir(), value.slice(1));
 	}
