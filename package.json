@@ -120,6 +120,7 @@
     "build": "esbuild src/extension.js --bundle --platform=node --format=cjs --target=node18 --external:vscode --outfile=out/extension.js",
     "watch": "npm run build -- --watch",
     "package": "vsce package",
+    "vsix": "node dev/install-vsix.js",
     "vscode:prepublish": "npm run build -- --minify"
   },
   "dependencies": {
