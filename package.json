@@ -3,7 +3,7 @@
   "displayName": "Gone",
   "description": "Gone language support: syntax highlighting, snippets, editor settings and the gonepls language server for .gone files",
   "version": "0.0.1",
-  "publisher": "igadmg",
+  "publisher": "mechanicus",
   "license": "BSD-3-Clause",
   "repository": {
     "type": "git",
