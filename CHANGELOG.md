@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.2
+
+- Breakpoints in `.gone` files (`contributes.breakpoints`); debugging goes
+  through the Go extension and Delve.
+
 ## 0.0.1
 
 First release.

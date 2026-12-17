@@ -2,7 +2,7 @@
   "name": "gone",
   "displayName": "Gone",
   "description": "Gone language support: syntax highlighting, snippets, editor settings and the gonepls language server for .gone files",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "mechanicus",
   "license": "BSD-3-Clause",
   "repository": {
@@ -43,6 +43,11 @@
         "language": "gone",
         "scopeName": "source.gone",
         "path": "./syntaxes/gone.tmLanguage.json"
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "gone"
       }
     ],
     "snippets": [

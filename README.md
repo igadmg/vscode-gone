@@ -8,7 +8,8 @@ annotations.
   color `.gone` files the same way;
 - snippets: `entity`, `query`, `world`, `bits`, `gone:operator`;
 - **gonepls**, a gopls built for GONE: diagnostics, completion, hover, go to
-  definition and references in `.gone` files.
+  definition and references in `.gone` files;
+- breakpoints in `.gone` files, debugged with the Go extension (Delve).
 
 ## Requirements
 
@@ -79,6 +80,14 @@ build. A rebuild is picked up without restarting the server.
 
 - **Gone: Restart Server**
 - **Gone: Install/Update gonepls**
+
+## Debugging
+
+Debug with a `"type": "go"` launch configuration of the Go extension; set
+`"program"` to the package directory. The `go` that Delve builds with must
+be the GONE one (put `<gone.goroot>/bin` first on `PATH`). Stepping into
+generated code (accessors, helpers) lands in `zz_gone_generated.go`, which
+is not on disk, so no source is shown there.
 
 ## Notes
 
