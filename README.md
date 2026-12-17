@@ -26,9 +26,12 @@ Point the extension at the toolchain:
 }
 ```
 
-Without it the extension uses `GOROOT` from the environment. gonepls is
-looked for in `<gone.goroot>/bin`, then on `PATH`. To update gonepls,
-update GONE.
+Usually nothing needs to be set. gonepls is looked for in
+`<gone.goroot>/bin`, in `$GOROOT/bin`, on `PATH`, and then where the GONE
+installers put it: `Program Files\Gone` and `%LOCALAPPDATA%\Programs\Gone`
+on Windows, `/usr/local/gone` on macOS, `/usr/lib/gone` on Linux, and
+`~/.local/share/gone`. Without `gone.goroot` the toolchain gonepls was found
+in is the one its `go list` runs. To update gonepls, update GONE.
 
 In a checkout of the GONE repository the extension can also build gonepls,
 as the Go extension installs gopls: when it is missing, it offers to run
@@ -63,8 +66,8 @@ build. A rebuild is picked up without restarting the server.
 
 | Setting | Default | |
 |---|---|---|
-| `gone.goroot` | `GOROOT` | the GONE toolchain; its `bin/` goes first on the server's `PATH` |
-| `gone.serverPath` | `<gone.goroot>/bin/gonepls`, then `PATH` | gonepls binary |
+| `gone.goroot` | gonepls's toolchain, then `GOROOT` | the GONE toolchain; its `bin/` goes first on the server's `PATH` |
+| `gone.serverPath` | `<gone.goroot>/bin/gonepls`, `PATH`, install locations | gonepls binary |
 | `gone.overlayPath` | `<workspace>/.gone/overlay.json` | overlay manifest (`GONE_OVERLAY`) |
 | `gone.serveGoFiles` | `false` | gonepls serves `.go` files too (with `go.useLanguageServer: false`) |
 | `gone.serverArgs` | `[]` | extra gonepls flags, e.g. `["-rpc.trace"]` |

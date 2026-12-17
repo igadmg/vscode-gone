@@ -3077,7 +3077,7 @@ var require_main = __commonJS({
     var ril_1 = require_ril();
     ril_1.default.install();
     var path2 = require("path");
-    var os = require("os");
+    var os2 = require("os");
     var crypto_1 = require("crypto");
     var net_1 = require("net");
     var api_1 = require_api();
@@ -3214,7 +3214,7 @@ var require_main = __commonJS({
       if (XDG_RUNTIME_DIR) {
         result = path2.join(XDG_RUNTIME_DIR, `vscode-ipc-${randomSuffix}.sock`);
       } else {
-        result = path2.join(os.tmpdir(), `vscode-${randomSuffix}.sock`);
+        result = path2.join(os2.tmpdir(), `vscode-${randomSuffix}.sock`);
       }
       const limit = safeIpcPathLengths.get(process.platform);
       if (limit !== void 0 && result.length > limit) {
@@ -18568,6 +18568,7 @@ var require_node3 = __commonJS({
 // src/extension.js
 var cp = require("child_process");
 var fs = require("fs");
+var os = require("os");
 var path = require("path");
 var vscode = require("vscode");
 var { LanguageClient, RevealOutputChannelOn } = require_node3();
@@ -18662,7 +18663,7 @@ function expand(value) {
     return void 0;
   }
   if (value === "~" || value.startsWith("~/") || value.startsWith("~\\")) {
-    value = path.join(require("os").homedir(), value.slice(1));
+    value = path.join(os.homedir(), value.slice(1));
   }
   if (!path.isAbsolute(value) && ws) {
     value = path.join(ws, value);
@@ -18684,16 +18685,44 @@ function onPath(name) {
   }
   return void 0;
 }
+function installRoots() {
+  const home = os.homedir();
+  if (process.platform === "win32") {
+    return [
+      process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Programs", "Gone"),
+      process.env.ProgramFiles && path.join(process.env.ProgramFiles, "Gone")
+    ].filter(Boolean);
+  }
+  if (process.platform === "darwin") {
+    return ["/usr/local/gone", path.join(home, ".local", "share", "gone")];
+  }
+  return ["/usr/lib/gone", path.join(home, ".local", "share", "gone")];
+}
+function toolchainOf(server) {
+  if (!server) {
+    return void 0;
+  }
+  const root = path.dirname(path.dirname(server));
+  return isFile(goTool(root)) ? root : void 0;
+}
 function resolve() {
   const cfg = config();
-  const goroot = expand(cfg.get("goroot")) || process.env.GOROOT || void 0;
+  const gorootSetting = expand(cfg.get("goroot"));
+  const envRoot = process.env.GOROOT || void 0;
+  const gonepls = "gonepls" + exe;
   let server = expand(cfg.get("serverPath"));
-  if (!server && goroot && isFile(path.join(goroot, "bin", "gonepls" + exe))) {
-    server = path.join(goroot, "bin", "gonepls" + exe);
+  for (const root of [gorootSetting, envRoot]) {
+    if (!server && root && isFile(path.join(root, "bin", gonepls))) {
+      server = path.join(root, "bin", gonepls);
+    }
   }
   if (!server) {
-    server = onPath("gonepls" + exe);
+    server = onPath(gonepls);
   }
+  if (!server) {
+    server = installRoots().map((r) => path.join(r, "bin", gonepls)).find(isFile);
+  }
+  const goroot = gorootSetting || toolchainOf(server) || envRoot;
   let overlay = expand(cfg.get("overlayPath"));
   if (!overlay && firstFolder()) {
     overlay = path.join(firstFolder(), ".gone", "overlay.json");
@@ -18703,7 +18732,7 @@ function resolve() {
 async function start(context) {
   const { goroot, server, overlay } = resolve();
   if (!server || !isFile(server)) {
-    const msg = server ? `Gone: gonepls not found at ${server}.` : 'Gone: gonepls not found: set "gone.serverPath" or "gone.goroot", or put gonepls on PATH.';
+    const msg = server ? `Gone: gonepls not found at ${server}.` : 'Gone: gonepls not found: install GONE, or set "gone.goroot" or "gone.serverPath".';
     output.appendLine(msg);
     const canInstall = goroot && !config().get("serverPath") && hasServerSources(goroot);
     const actions = canInstall ? ["Install gonepls", "Open Settings"] : ["Open Settings"];

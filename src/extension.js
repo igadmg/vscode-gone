@@ -9,6 +9,7 @@
 
 const cp = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const vscode = require('vscode');
 const { LanguageClient, RevealOutputChannelOn } = require('vscode-languageclient/node');
@@ -129,7 +130,7 @@ function expand(value) {
 		return undefined;
 	}
 	if (value === '~' || value.startsWith('~/') || value.startsWith('~\\')) {
-		value = path.join(require('os').homedir(), value.slice(1));
+		value = path.join(os.homedir(), value.slice(1));
 	}
 	if (!path.isAbsolute(value) && ws) {
 		value = path.join(ws, value);
@@ -154,18 +155,56 @@ function onPath(name) {
 	return undefined;
 }
 
+// installRoots are where the GONE installers put the toolchain: the msi,
+// pkg, deb and rpm packages (gone/tools/gonedist) and install.ps1/install.sh.
+// The packages do not set GOROOT, and an app started from the Dock does not
+// see the shell's PATH, so these are looked at last.
+function installRoots() {
+	const home = os.homedir();
+	if (process.platform === 'win32') {
+		return [
+			process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs', 'Gone'),
+			process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Gone'),
+		].filter(Boolean);
+	}
+	if (process.platform === 'darwin') {
+		return ['/usr/local/gone', path.join(home, '.local', 'share', 'gone')];
+	}
+	return ['/usr/lib/gone', path.join(home, '.local', 'share', 'gone')];
+}
+
+// toolchainOf returns the GOROOT a gonepls binary was installed with: the
+// directory above its bin/, when that bin/ has the go command too.
+function toolchainOf(server) {
+	if (!server) {
+		return undefined;
+	}
+	const root = path.dirname(path.dirname(server));
+	return isFile(goTool(root)) ? root : undefined;
+}
+
 // resolve finds GOROOT, the server binary and the overlay manifest.
 function resolve() {
 	const cfg = config();
-	const goroot = expand(cfg.get('goroot')) || process.env.GOROOT || undefined;
+	const gorootSetting = expand(cfg.get('goroot'));
+	const envRoot = process.env.GOROOT || undefined;
+	const gonepls = 'gonepls' + exe;
 
 	let server = expand(cfg.get('serverPath'));
-	if (!server && goroot && isFile(path.join(goroot, 'bin', 'gonepls' + exe))) {
-		server = path.join(goroot, 'bin', 'gonepls' + exe);
+	for (const root of [gorootSetting, envRoot]) {
+		if (!server && root && isFile(path.join(root, 'bin', gonepls))) {
+			server = path.join(root, 'bin', gonepls);
+		}
 	}
 	if (!server) {
-		server = onPath('gonepls' + exe);
+		server = onPath(gonepls);
 	}
+	if (!server) {
+		server = installRoots().map((r) => path.join(r, 'bin', gonepls)).find(isFile);
+	}
+	// gonepls runs go list, which must be GONE's go: without a setting, the
+	// toolchain gonepls came with wins over a GOROOT of some other Go.
+	const goroot = gorootSetting || toolchainOf(server) || envRoot;
 
 	let overlay = expand(cfg.get('overlayPath'));
 	if (!overlay && firstFolder()) {
@@ -179,7 +218,7 @@ async function start(context) {
 	if (!server || !isFile(server)) {
 		const msg = server
 			? `Gone: gonepls not found at ${server}.`
-			: 'Gone: gonepls not found: set "gone.serverPath" or "gone.goroot", or put gonepls on PATH.';
+			: 'Gone: gonepls not found: install GONE, or set "gone.goroot" or "gone.serverPath".';
 		output.appendLine(msg);
 		// Like the Go extension with gopls: offer to install it. A GONE
 		// installation ships gonepls in its bin/; a checkout of the GONE

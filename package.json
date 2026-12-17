@@ -3,7 +3,7 @@
   "displayName": "Gone",
   "description": "Gone language support: syntax highlighting, snippets, editor settings and the gonepls language server for .gone files",
   "version": "0.0.1",
-  "publisher": "gone",
+  "publisher": "igadmg",
   "license": "BSD-3-Clause",
   "repository": {
     "type": "git",
@@ -77,12 +77,12 @@
         "gone.serverPath": {
           "type": "string",
           "default": "",
-          "description": "Path to gonepls. Empty: <gone.goroot>/bin/gonepls, then gonepls on PATH; when it is missing, the extension offers to install it into <gone.goroot>/bin (Gone: Install/Update gonepls). Supports ${workspaceFolder} and ${env:NAME}."
+          "description": "Path to gonepls. Empty: <gone.goroot>/bin/gonepls, then gonepls on PATH, then the GONE install locations; when it is missing, the extension offers to install it into <gone.goroot>/bin (Gone: Install/Update gonepls). Supports ${workspaceFolder} and ${env:NAME}."
         },
         "gone.goroot": {
           "type": "string",
           "default": "",
-          "description": "GOROOT of the GONE toolchain; its bin/ goes first on the server's PATH so go list uses GONE's go. Empty: GOROOT from the environment."
+          "description": "GOROOT of the GONE toolchain; its bin/ goes first on the server's PATH so go list uses GONE's go. Empty: the toolchain gonepls was found in, else GOROOT from the environment."
         },
         "gone.overlayPath": {
           "type": "string",

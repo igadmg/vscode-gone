@@ -73,9 +73,10 @@ build`; `.vscode/refresh-extension.sh` основного репозитория
 
 | настройка | по умолчанию | что делает |
 |---|---|---|
-| `gone.goroot` | `GOROOT` окружения | `GOROOT` сервера; его `bin/` идёт первым в `PATH`, чтобы `go list` был из GONE |
-| `gone.serverPath` | `<goroot>/bin/gonepls`, затем `PATH` | путь к `gonepls` |
+| `gone.goroot` | тулчейн найденного gonepls, затем `GOROOT` окружения | `GOROOT` сервера; его `bin/` идёт первым в `PATH`, чтобы `go list` был из GONE |
+| `gone.serverPath` | `<goroot>/bin/gonepls`, `$GOROOT/bin`, `PATH`, места установки GONE | путь к `gonepls` |
 | `gone.overlayPath` | `<workspace>/.gone/overlay.json` | манифест для `GONE_OVERLAY` (пишет `gone overlay` / `gone build`) |
+| `gone.serveGoFiles` | `false` | gonepls обслуживает и `.go` (вместе с `"go.useLanguageServer": false`) |
 | `gone.serverArgs` | `[]` | флаги `gonepls`, например `["-rpc.trace"]` |
 | `gone.serverSettings` | `{}` | настройки gopls (`initializationOptions`) |
 
