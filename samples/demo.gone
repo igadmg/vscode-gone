@@ -63,6 +63,11 @@ type Vec struct{ X, Y float32 }
 //gone:operator +
 func (v Vec) Add(o Vec) Vec { return Vec{v.X + o.X, v.Y + o.Y} }
 
+// void is struct{} and none is its value.
+type seen struct{ ids map[ecs.Id]void }
+
+func (s seen) add(id ecs.Id) { s.ids[id] = none }
+
 func Update(w *GameWorld) {
 	for e := range w.Player.Enum() {
 		e.SetX(e.X() + 1)

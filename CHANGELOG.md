@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `void` and `none` are highlighted as the keywords they are in `.gone`.
+- NOTICE.md carries the licenses of the npm packages bundled into the
+  extension.
+
 ## 0.0.2
 
 - Breakpoints in `.gone` files (`contributes.breakpoints`); debugging goes

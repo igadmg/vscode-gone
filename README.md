@@ -1,8 +1,8 @@
 # Gone for Visual Studio Code
 
 Language support for `.gone` files of the GONE toolchain, a Go fork with
-ECS declarations (`entity`, `query`, `world`), `bits` types and `//gone:`
-annotations.
+ECS declarations (`entity`, `query`, `world`), `bits` types, `void` and
+`none`, and `//gone:` annotations.
 
 - syntax highlighting: Go plus the GONE constructs; themes made for Go
   color `.gone` files the same way;
@@ -68,7 +68,7 @@ build. A rebuild is picked up without restarting the server.
 | Setting | Default | |
 |---|---|---|
 | `gone.goroot` | gonepls's toolchain, then `GOROOT` | the GONE toolchain; its `bin/` goes first on the server's `PATH` |
-| `gone.serverPath` | `<gone.goroot>/bin/gonepls`, `PATH`, install locations | gonepls binary |
+| `gone.serverPath` | `<gone.goroot>/bin/gonepls`, `$GOROOT/bin`, `PATH`, install locations | gonepls binary |
 | `gone.overlayPath` | `<workspace>/.gone/overlay.json` | overlay manifest (`GONE_OVERLAY`) |
 | `gone.serveGoFiles` | `false` | gonepls serves `.go` files too (with `go.useLanguageServer: false`) |
 | `gone.serverArgs` | `[]` | extra gonepls flags, e.g. `["-rpc.trace"]` |
@@ -94,5 +94,6 @@ is not on disk, so no source is shown there.
 gonepls serves a `.gone` file as its materialized Go text and does not
 rewrite `.gone` files; keep `editor.formatOnSave` off for them.
 
-The grammar is derived from the Go grammar shipped with VS Code (MIT); see
-[NOTICE.md](NOTICE.md).
+The grammar is derived from the Go grammar shipped with VS Code (MIT), and
+the extension bundles `vscode-languageclient` and its dependencies (MIT,
+ISC); see [NOTICE.md](NOTICE.md).

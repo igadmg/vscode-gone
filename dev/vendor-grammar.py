@@ -2,7 +2,8 @@
 """Vendor VS Code's built-in Go TextMate grammar as the Gone grammar.
 
 Gone is a Go fork: a .gone file is Go plus four declaration forms
-(type X entity|query|world|bits { ... }) and //gone: directives. So instead
+(type X entity|query|world|bits { ... }), the type void with its value none,
+and //gone: directives. So instead
 of writing a grammar from scratch we take the Go grammar that VS Code ships
 (scope source.go), rename the root scope to source.gone and add the Gone
 rules. Everything Go-related keeps working, including themes: inner scopes
@@ -178,9 +179,15 @@ def gone_repository():
         },
         # Outside a declaration the words are still keywords in .gone (D50).
         "gone-keywords": {
-            "comment": "GONE declaration keywords outside a declaration",
-            "match": "(?<![\\w.])(?:" + WORDS + ")(?!\\w)",
-            "name": "keyword.declaration.gone",
+            "comment": "GONE keywords outside a declaration",
+            "patterns": [
+                {"match": "(?<![\\w.])(?:" + WORDS + ")(?!\\w)",
+                 "name": "keyword.declaration.gone"},
+                # void is struct{} and none its value (D83): coloured as Go's
+                # predeclared types and nil. x.none is an ordinary selector.
+                {"match": "(?<![\\w.])void(?!\\w)", "name": "storage.type.void.go"},
+                {"match": "(?<![\\w.])none(?!\\w)", "name": "constant.language.none.go"},
+            ],
         },
     }
 
@@ -217,8 +224,8 @@ def build(source: pathlib.Path) -> dict:
             raise SystemExit(f"repository already defines {name!r}")
         repository[name] = rule
 
-    # Elements of a `type ( ... )` group, and the declaration words wherever
-    # the Go keywords are tried.
+    # Elements of a `type ( ... )` group, and the Gone keywords wherever the
+    # Go ones are tried.
     hook(repository, "multi_types", "#gone-group-declaration")
     hook(repository, "keywords", "#gone-keywords", append=True)
     return grammar

@@ -5,7 +5,7 @@
 `gone/doc/15.editor.md` основного репозитория.
 
 Расширение для `.gone` файлов: Go-синтаксис плюс конструкции GONE
-(`entity`/`query`/`world`/`bits`, директивы `//gone:`).
+(`entity`/`query`/`world`/`bits`, `void`/`none`, директивы `//gone:`).
 
 В основном репозитории GONE оно подключено подмодулем
 `extensions/vscode-gone`.
@@ -35,6 +35,7 @@
 | `_ uint64` (поле без ширины) | обычная строка битового поля |
 | `type ( Bullet entity { … } )` | то же внутри группы `type ( … )` |
 | `entity`/`query`/`world`/`bits` в других местах | ключевые слова: в `.gone` это ключевые слова везде (D50) |
+| `void`, `none` | тип и его значение, как `string` и `nil` в Go; `x.none` — обычный селектор |
 | `//gone:operator +` | директива: `gone`, `:` и имя директивы |
 | всё остальное | ровно так, как в обычном Go |
 
@@ -73,29 +74,18 @@ python3 dev/vendor-grammar.py --source path/to/go.tmLanguage.json
 build`; `.vscode/refresh-extension.sh` основного репозитория пересобирает его
 сам, если исходник новее).
 
-| настройка | по умолчанию | что делает |
-|---|---|---|
-| `gone.goroot` | тулчейн найденного gonepls, затем `GOROOT` окружения | `GOROOT` сервера; его `bin/` идёт первым в `PATH`, чтобы `go list` был из GONE |
-| `gone.serverPath` | `<goroot>/bin/gonepls`, `$GOROOT/bin`, `PATH`, места установки GONE | путь к `gonepls` |
-| `gone.overlayPath` | `<workspace>/.gone/overlay.json` | манифест для `GONE_OVERLAY` (пишет `gone overlay` / `gone build`) |
-| `gone.serveGoFiles` | `false` | gonepls обслуживает и `.go` (вместе с `"go.useLanguageServer": false`) |
-| `gone.serverArgs` | `[]` | флаги `gonepls`, например `["-rpc.trace"]` |
-| `gone.serverSettings` | `{}` | настройки gopls (`initializationOptions`) |
-
-В значениях работают `${workspaceFolder}` и `${env:NAME}`. Команда
-**Gone: Restart Server**; изменение любой `gone.*` настройки перезапускает
-сервер само. Лог — канал вывода **Gone**.
+Настройки и команды описаны в `README.md`. Изменение любой `gone.*`
+настройки перезапускает сервер само. Лог — канал вывода **Gone**.
 
 ## Ограничения
 
 - Грамматика сама по себе не знает типов: переходы, диагностику и
-  автодополнение даёт `gonepls` (ниже).
+  автодополнение даёт `gonepls` (выше).
 - Ошибки, которые видит только компилятор, не подсвечиваются:
   `type X entity` без `{`, слово-ключ в роли имени (`var entity = 1`),
   несколько имён в поле `bits`, параметры типа у объявления GONE.
-- Набор слов объявлений зашит в грамматику. Если появятся слова, которые
-  вводят расширения GONE (`gone/doc/08.extensions.md`), их надо будет
-  добавить в `dev/vendor-grammar.py`.
+- Набор ключевых слов зашит в грамматику: новое слово языка добавляется в
+  `dev/vendor-grammar.py`.
 
 ## Проверка
 

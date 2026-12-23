@@ -82,7 +82,7 @@
         "gone.serverPath": {
           "type": "string",
           "default": "",
-          "description": "Path to gonepls. Empty: <gone.goroot>/bin/gonepls, then gonepls on PATH, then the GONE install locations; when it is missing, the extension offers to install it into <gone.goroot>/bin (Gone: Install/Update gonepls). Supports ${workspaceFolder} and ${env:NAME}."
+          "description": "Path to gonepls. Empty: <gone.goroot>/bin/gonepls, then $GOROOT/bin, then gonepls on PATH, then the GONE install locations; when it is missing, the extension offers to install it into <gone.goroot>/bin (Gone: Install/Update gonepls). Supports ${workspaceFolder} and ${env:NAME}."
         },
         "gone.goroot": {
           "type": "string",

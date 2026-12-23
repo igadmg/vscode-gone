@@ -3451,9 +3451,21 @@
       }
     },
     "gone-keywords": {
-      "comment": "GONE declaration keywords outside a declaration",
-      "match": "(?<![\\w.])(?:entity|query|world|bits)(?!\\w)",
-      "name": "keyword.declaration.gone"
+      "comment": "GONE keywords outside a declaration",
+      "patterns": [
+        {
+          "match": "(?<![\\w.])(?:entity|query|world|bits)(?!\\w)",
+          "name": "keyword.declaration.gone"
+        },
+        {
+          "match": "(?<![\\w.])void(?!\\w)",
+          "name": "storage.type.void.go"
+        },
+        {
+          "match": "(?<![\\w.])none(?!\\w)",
+          "name": "constant.language.none.go"
+        }
+      ]
     }
   },
   "comment": [

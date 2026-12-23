@@ -1,5 +1,6 @@
 # Everything here is for development inside the repository, not for a VSIX.
-# NOTICE.md stays in: the MIT notices of the vendored grammar must ship with it.
+# NOTICE.md stays in: the notices of the vendored grammar and of the packages
+# bundled into out/extension.js must ship with it.
 # out/extension.js has vscode-languageclient bundled in.
 .vscode/**
 .github/**
