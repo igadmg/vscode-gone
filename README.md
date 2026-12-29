@@ -91,8 +91,10 @@ is not on disk, so no source is shown there.
 
 ## Notes
 
-gonepls serves a `.gone` file as its materialized Go text and does not
-rewrite `.gone` files; keep `editor.formatOnSave` off for them.
+gonepls serves a `.gone` file as its materialized Go text. Formatting and
+organizing the imports work on the source, as `gone fmt` does, so
+`editor.formatOnSave` can be on. Any other edit is made only where the source
+has the same text as the Go; elsewhere gonepls reports an error.
 
 The grammar is derived from the Go grammar shipped with VS Code (MIT), and
 the extension bundles `vscode-languageclient` and its dependencies (MIT,
