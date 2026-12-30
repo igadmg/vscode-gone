@@ -86,8 +86,8 @@ build. A rebuild is picked up without restarting the server.
 Debug with a `"type": "go"` launch configuration of the Go extension; set
 `"program"` to the package directory. The `go` that Delve builds with must
 be the GONE one (put `<gone.goroot>/bin` first on `PATH`). Stepping into
-generated code (accessors, helpers) lands in `zz_gone_generated.go`, which
-is not on disk, so no source is shown there.
+generated code (accessors, storages) opens its text, which a build with
+`-gcflags="all=-N -l"` keeps in the build cache; Delve builds this way itself.
 
 ## Notes
 

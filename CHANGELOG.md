@@ -5,6 +5,7 @@
 - `void` and `none` are highlighted as the keywords they are in `.gone`.
 - NOTICE.md carries the licenses of the npm packages bundled into the
   extension.
+- README: a debugger shows generated code.
 
 ## 0.0.2
 
